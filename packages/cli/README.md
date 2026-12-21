@@ -28,6 +28,7 @@ npx @froq/xingzhu build \
 | `--chars <chars>` | 只标注这些字，便于调试 |
 | `--subset` | 只保留标注字、注记字根和 ASCII |
 | `--placement inside\|above` | `inside` 在 em box 内缩小基底字形，`above` 保持 100% 并抬高 ascender |
+| `--format ttf\|woff2` | 输出格式，默认 `ttf` |
 | `--base-scale`、`--base-shift`、`--ann-scale`、`--ann-y`、`--gap` | 排布覆盖值，默认跟随 `--placement` 预设 |
 
 ## 库

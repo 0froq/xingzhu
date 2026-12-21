@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildFont } from '@froq/xingzhu-compiler'
+import { buildFont, buildWoff2 } from '@froq/xingzhu-compiler'
 import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme } from '@froq/xingzhu-core'
 import { loadHeScheme } from '@froq/xingzhu-core/he'
 import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
@@ -22,6 +22,7 @@ Options:
   --ann-y <n>                annotation baseline in em (default ${DEFAULT_LAYOUT.annY})
   --gap <n>                  gap between annotation tokens in em (default ${DEFAULT_LAYOUT.gap})
   --placement inside|above   inside shrinks the base glyph; above keeps it and raises metrics (default: inside)
+  --format ttf|woff2         output format (default: ttf)
 `
 
 function num(value: string | undefined, fallback: number): number {
@@ -31,7 +32,7 @@ function num(value: string | undefined, fallback: number): number {
   return n
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
@@ -50,6 +51,7 @@ function main(): void {
       'ann-y': { type: 'string' },
       gap: { type: 'string' },
       placement: { type: 'string' },
+      format: { type: 'string', default: 'ttf' },
       help: { type: 'boolean', short: 'h' },
     },
   })
@@ -75,7 +77,9 @@ function main(): void {
   const base = new Uint8Array(readFileSync(resolve(values.base)))
   const out = resolve(values.out)
   const preset = values.placement === 'above' ? ABOVE_LAYOUT : DEFAULT_LAYOUT
-  const result = buildFont({
+  const format = values.format ?? 'ttf'
+  if (format !== 'ttf' && format !== 'woff2') throw new Error(`unknown format: ${format}`)
+  const options = {
     base,
     scheme,
     mode: (values.mode as AnnotationMode) ?? 'parts',
@@ -91,15 +95,14 @@ function main(): void {
       gap: num(values.gap, preset.gap),
       placement: (values.placement as AnnotationPlacement) ?? DEFAULT_LAYOUT.placement,
     },
-  })
+  }
+  const result = format === 'woff2' ? await buildWoff2(options) : buildFont(options)
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, result.buffer)
   process.stdout.write(`annotated ${result.annotated} chars, skipped ${result.skipped}, family=${JSON.stringify(result.family)}, out=${out}\n`)
 }
 
-try {
-  main()
-} catch (error) {
+main().catch((error) => {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
   process.exitCode = 1
-}
+})

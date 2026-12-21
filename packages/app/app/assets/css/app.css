@@ -523,6 +523,11 @@ code {
   white-space: pre;
 }
 
+.font-snippet {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;

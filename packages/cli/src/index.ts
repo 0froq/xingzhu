@@ -1,4 +1,4 @@
-export { buildFont } from '@froq/xingzhu-compiler'
+export { buildFont, buildWoff2, toWoff2 } from '@froq/xingzhu-compiler'
 export type { BuildOptions, BuildResult } from '@froq/xingzhu-compiler'
 export { parseAuxScheme, planAnnotation, DEFAULT_LAYOUT } from '@froq/xingzhu-core'
 export { loadHeScheme } from '@froq/xingzhu-core/he'

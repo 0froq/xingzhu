@@ -7,6 +7,9 @@ interface BuiltFont {
   url: string
   fileName: string
   size: string
+  woff2Url: string
+  woff2FileName: string
+  woff2Size: string
   family: string
   annotated: number
   skipped: number
@@ -184,7 +187,8 @@ async function registerBasePreview(bytes: Uint8Array) {
 async function onBaseChange(files: File[]) {
   if (busy.value) return
   error.value = ''
-  result.value?.url && URL.revokeObjectURL(result.value.url)
+  if (result.value?.url) URL.revokeObjectURL(result.value.url)
+  if (result.value?.woff2Url) URL.revokeObjectURL(result.value.woff2Url)
   result.value = null
   baseFile.value = files[0] ?? null
   baseBytes.value = null
@@ -237,8 +241,8 @@ function formatBytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`
 }
 
-function safeFileName(name: string): string {
-  return `${name.replace(/[^A-Za-z0-9]+/g, '') || 'Xingzhu'}-Regular.ttf`
+function safeBaseName(name: string): string {
+  return `${name.replace(/[^A-Za-z0-9]+/g, '') || 'Xingzhu'}-Regular`
 }
 
 async function generate(auto = false) {
@@ -291,7 +295,7 @@ async function generate(auto = false) {
         return
       }
     }
-    const { buildFont } = await import('@froq/xingzhu-compiler')
+    const { buildFont, toWoff2 } = await import('@froq/xingzhu-compiler')
     const res = buildFont({
       base: buildBase,
       scheme: schemeData,
@@ -310,7 +314,12 @@ async function generate(auto = false) {
     const copy = new Uint8Array(res.buffer)
     const blob = new Blob([copy.buffer], { type: 'font/ttf' })
     const url = URL.createObjectURL(blob)
+    const woff2Bytes = await toWoff2(copy, '/woff2.wasm')
+    const woff2Copy = new Uint8Array(woff2Bytes)
+    const woff2Blob = new Blob([woff2Copy.buffer], { type: 'font/woff2' })
+    const woff2Url = URL.createObjectURL(woff2Blob)
     if (result.value?.url) URL.revokeObjectURL(result.value.url)
+    if (result.value?.woff2Url) URL.revokeObjectURL(result.value.woff2Url)
 
     if (typeof document !== 'undefined') {
       resetGeneratedPreview()
@@ -322,10 +331,14 @@ async function generate(auto = false) {
       previewFamily.value = `"${previewAlias}", "${res.family}", "Xingzhu Demo", "LXGW WenKai", "Kaiti SC", serif`
     }
 
+    const baseName = safeBaseName(res.family)
     result.value = {
       url,
-      fileName: safeFileName(res.family),
+      fileName: `${baseName}.ttf`,
       size: formatBytes(copy.byteLength),
+      woff2Url,
+      woff2FileName: `${baseName}.woff2`,
+      woff2Size: formatBytes(woff2Bytes.byteLength),
       family: res.family,
       annotated: res.annotated,
       skipped: res.skipped,
@@ -347,6 +360,7 @@ async function generate(auto = false) {
 onBeforeUnmount(() => {
   if (autoTimer) clearTimeout(autoTimer)
   if (result.value?.url) URL.revokeObjectURL(result.value.url)
+  if (result.value?.woff2Url) URL.revokeObjectURL(result.value.woff2Url)
   resetGeneratedPreview()
   resetBasePreview()
 })
@@ -465,7 +479,16 @@ onBeforeUnmount(() => {
             :download="result.fileName"
             :title="result.fileName"
           >
-            下载字体 <span>{{ result.size }}</span>
+            下载 TTF <span>{{ result.size }}</span>
+          </a>
+          <a
+            v-if="result"
+            class="download-link"
+            :href="result.woff2Url"
+            :download="result.woff2FileName"
+            :title="result.woff2FileName"
+          >
+            下载 WOFF2 <span>{{ result.woff2Size }}</span>
           </a>
           <Button :disabled="busy" @click="generate()">
             {{ busy ? '处理中…' : result ? '重新生成' : '生成学习字体' }}
@@ -481,6 +504,10 @@ onBeforeUnmount(() => {
         <p v-else class="studio-note">
           未选择字体时使用内置 LXGW WenKai。修改选项或预览文字后会自动重新生成。
         </p>
+        <pre v-if="result" class="terminal font-snippet">@font-face {
+  font-family: "{{ result.family }}";
+  src: url("{{ result.woff2FileName }}") format("woff2");
+}</pre>
       </div>
 
       <div class="studio-preview" :class="{ 'is-busy': busy }">

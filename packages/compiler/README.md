@@ -23,6 +23,16 @@ console.log(result.annotated, result.glyphCount, result.buffer.byteLength)
 
 传入 `Uint8Array` 就能在浏览器里运行同样的构建。
 
+WOFF2 输出：
+
+```js
+import { buildWoff2 } from '@froq/xingzhu-compiler'
+
+const result = await buildWoff2(options)
+```
+
+在浏览器里，第二个参数传入 `woff2.wasm` 的公开地址：`buildWoff2(options, '/woff2.wasm')`，或者对已有的 TTF 字节调用 `toWoff2(ttfBytes, '/woff2.wasm')`。
+
 ## 选项
 
 | 选项 | 含义 |

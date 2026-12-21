@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createFont } from 'fonteditor-core'
 import { describe, expect, it } from 'vitest'
-import { buildFont } from '../src/index'
+import { buildFont, buildWoff2 } from '../src/index'
 import type { Scheme } from '@froq/xingzhu-core'
 
 const fixture = readFileSync(fileURLToPath(new URL('./fixtures/mini.ttf', import.meta.url)))
@@ -99,5 +99,11 @@ describe('buildFont', () => {
     })
     expect(result.annotated).toBe(0)
     expect(result.skipped).toBe(1)
+  })
+
+  it('encodes the built font as WOFF2', async () => {
+    const result = await buildWoff2({ base: fixture, scheme, mode: 'parts', family: 'Test Woff2' })
+    expect(result.annotated).toBe(2)
+    expect(String.fromCharCode(...result.buffer.subarray(0, 4))).toBe('wOF2')
   })
 })

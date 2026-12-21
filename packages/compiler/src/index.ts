@@ -1,4 +1,4 @@
-import { createFont } from 'fonteditor-core'
+import { createFont, woff2 } from 'fonteditor-core'
 import type { TTF } from 'fonteditor-core'
 import { ABOVE_LAYOUT, DEFAULT_LAYOUT, planAnnotation } from '@froq/xingzhu-core'
 import type { AnnotationMode, AnnotationPlacement, LayoutOptions, Scheme } from '@froq/xingzhu-core'
@@ -223,4 +223,16 @@ export function buildFont(options: BuildOptions): BuildResult {
   const output = font.write({ type: 'ttf', hinting: false }) as unknown
   const bytes = output instanceof Uint8Array ? output : new Uint8Array(output as ArrayBuffer)
   return { buffer: bytes, family, annotated, skipped, glyphCount: ttf.glyf.length }
+}
+
+/** Convert TTF bytes to WOFF2. In the browser, pass the public URL of woff2.wasm. */
+export async function toWoff2(ttf: Uint8Array, wasmUrl?: string): Promise<Uint8Array> {
+  await woff2.init(wasmUrl)
+  return woff2.encode(toArrayBuffer(ttf))
+}
+
+/** Build an annotated font and encode it as WOFF2. */
+export async function buildWoff2(options: BuildOptions, wasmUrl?: string): Promise<BuildResult> {
+  const result = buildFont(options)
+  return { ...result, buffer: await toWoff2(result.buffer, wasmUrl) }
 }
