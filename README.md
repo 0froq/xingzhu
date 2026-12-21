@@ -19,7 +19,7 @@ Rime 候选窗只要换一个 `font_face` 就能显示标注。
 
 ## 预览
 
-在线工作台：[xingzhu.sayhola.workers.dev](https://xingzhu.sayhola.workers.dev)
+在线工作台：[xingzhu.froq.me](https://xingzhu.froq.me)
 
 ## 是什么
 

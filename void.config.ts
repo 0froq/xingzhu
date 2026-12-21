@@ -9,7 +9,8 @@ export default defineConfig({
   },
   cloudflare: {
     name: 'xingzhu',
-    workers_dev: true,
+    routes: [{ pattern: 'xingzhu.froq.me', custom_domain: true }],
+    workers_dev: false,
     preview_urls: true,
     compatibility_date: '2026-12-01',
     compatibility_flags: ['nodejs_compat'],
