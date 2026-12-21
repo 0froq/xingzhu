@@ -16,6 +16,11 @@ describe('parseAuxScheme', () => {
     const scheme = parseAuxScheme('你好=rx\n好=\n')
     expect(scheme.chars).toEqual({})
   })
+
+  it('accepts component tokens separated by spaces', () => {
+    const scheme = parseAuxScheme('你=亻 小\n')
+    expect(planAnnotation(scheme.chars['你']!, 'parts')).toEqual({ primary: ['亻', '小'], fallback: [] })
+  })
 })
 
 describe('planAnnotation', () => {

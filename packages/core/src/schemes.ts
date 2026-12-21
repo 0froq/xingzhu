@@ -21,7 +21,7 @@ function isSingleToken(token: string): boolean {
 }
 
 function codeTokens(info: CharAnnotation): string[] {
-  return [...info.code]
+  return [...info.code.replace(/\s+/g, '')]
 }
 
 /** Decide which tokens a character prefers and which fallback it uses. */
