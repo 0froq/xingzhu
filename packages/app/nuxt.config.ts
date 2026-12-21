@@ -29,12 +29,31 @@ export default defineNuxtConfig({
   ],
   app: {
     head: {
+      htmlAttrs: { lang: 'zh-CN' },
       title: '形注 Xingzhu',
       meta: [
         { name: 'description', content: '把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。' },
         { name: 'color-scheme', content: 'light dark' },
+        { name: 'theme-color', content: '#f4f2ec', media: '(prefers-color-scheme: light)' },
+        { name: 'theme-color', content: '#111113', media: '(prefers-color-scheme: dark)' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:url', content: 'https://xingzhu.froq.me/' },
+        { property: 'og:title', content: '形注 Xingzhu' },
+        { property: 'og:description', content: '把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。' },
+        { property: 'og:image', content: 'https://xingzhu.froq.me/og.png' },
+        { property: 'og:image:width', content: '1280' },
+        { property: 'og:image:height', content: '640' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: '形注 Xingzhu' },
+        { name: 'twitter:description', content: '把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。' },
+        { name: 'twitter:image', content: 'https://xingzhu.froq.me/og.png' },
       ],
-      link: [{ rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' }],
+      link: [
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'canonical', href: 'https://xingzhu.froq.me/' },
+      ],
     },
   },
 })

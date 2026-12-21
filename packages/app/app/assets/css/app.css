@@ -489,7 +489,7 @@ code {
 
 .below {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 32px;
   padding: 52px 0 28px;
 }
@@ -546,6 +546,12 @@ code {
 .footer a:hover {
   border-bottom-color: var(--ui-accent);
   color: var(--ui-fg);
+}
+
+@media (max-width: 1040px) {
+  .below {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 860px) {

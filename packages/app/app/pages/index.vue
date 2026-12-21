@@ -559,6 +559,12 @@ onBeforeUnmount(() => {
           内置小鹤官方查形数据（8409 字），也支持任意 <code>字=码</code> 码表。形部、辅助码、两者混排都能选。
         </p>
       </div>
+      <div>
+        <h2>装到 Rime</h2>
+        <p>
+          下载并安装字体后，在 Rime 前端配置里把 <code>font_face</code> 设为该字体名，后备字体写基础字体，例如 <code>Xingzhu WenKai, LXGW WenKai</code>。
+        </p>
+      </div>
     </section>
 
     <section id="cli" class="below" style="padding-top: 8px">
@@ -566,7 +572,7 @@ onBeforeUnmount(() => {
         <h2>命令行也能用</h2>
         <p>生成器同样提供 CLI，适合放进脚本或批量构建。</p>
       </div>
-      <div style="grid-column: span 2">
+      <div style="grid-column: span 3">
         <pre class="terminal">npx @froq/xingzhu build \
   --base ~/Library/Fonts/LXGWWenKai-Regular.ttf \
   --scheme he --mode parts --placement above \
