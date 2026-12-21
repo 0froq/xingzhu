@@ -573,7 +573,7 @@ node packages/cli/bin.mjs build \
 
     <footer class="footer">
       <span>
-        形注 Xingzhu · <a href="https://github.com/0froq" target="_blank" rel="noopener">froQ</a> 的项目 ·
+        形注 · 由 <a href="https://github.com/0froq" target="_blank" rel="noopener">froQ</a> 维护 ·
         <a href="https://github.com/0froq/xingzhu/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> 许可
       </span>
       <span>
