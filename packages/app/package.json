@@ -15,10 +15,10 @@
   "dependencies": {
     "@fontsource-variable/geist": "catalog:prod",
     "@fontsource-variable/geist-mono": "catalog:prod",
-    "@fontsource/instrument-serif": "catalog:prod",
+    "lxgw-wenkai-webfont": "catalog:prod",
     "@froq/ui": "file:vendor/ui",
-    "@xingzhu/compiler": "workspace:*",
-    "@xingzhu/core": "workspace:*",
+    "@froq/xingzhu-compiler": "workspace:*",
+    "@froq/xingzhu-core": "workspace:*",
     "nuxt": "catalog:prod",
     "vue": "catalog:prod"
   },

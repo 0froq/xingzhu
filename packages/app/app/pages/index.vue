@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Alert, Badge, Button, FileUpload, Select, Slider, TextInput } from '@froq/ui'
-import { DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@xingzhu/core'
-import type { AnnotationMode, Scheme } from '@xingzhu/core'
+import { Alert, Badge, Button, Checkbox, FileUpload, Select, Slider, TextInput } from '@froq/ui'
+import { ABOVE_LAYOUT, DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@froq/xingzhu-core'
+import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
 
 interface BuiltFont {
   url: string
@@ -11,6 +11,8 @@ interface BuiltFont {
   annotated: number
   skipped: number
   glyphCount: number
+  baseScale: number
+  placement: AnnotationPlacement
 }
 
 const scheme = ref<'he' | 'aux'>('he')
@@ -18,6 +20,7 @@ const mode = ref<AnnotationMode>('parts')
 const family = ref('')
 const subset = ref(true)
 
+const placement = ref<AnnotationPlacement>('inside')
 const baseScale = ref(DEFAULT_LAYOUT.baseScale)
 const annScale = ref(DEFAULT_LAYOUT.annScale)
 const annY = ref(DEFAULT_LAYOUT.annY)
@@ -30,15 +33,31 @@ const auxCount = ref(0)
 const baseResetKey = ref(0)
 const auxResetKey = ref(0)
 
+const DEMO_SMALL_FAMILY = '"Xingzhu Demo", "LXGW WenKai", "Kaiti SC", serif'
+const BUILTIN_BASE_FAMILY = '"LXGW WenKai", "Kaiti SC", serif'
+
 const sampleText = ref('你好 事实 鹤形 首末 学习 输入法')
-const previewFamily = ref('"Xingzhu Demo", "LXGW WenKai", "Kaiti SC", serif')
+const previewFamily = ref(DEMO_SMALL_FAMILY)
+const basePreviewFamily = ref(BUILTIN_BASE_FAMILY)
+const COMPARE_SIZE = 44
+let basePreviewFace: FontFace | null = null
+let generatedPreviewFace: FontFace | null = null
+const builtinBaseBytes = ref<Uint8Array | null>(null)
+let builtinBasePromise: Promise<Uint8Array> | null = null
 const busy = ref(false)
 const error = ref('')
 const result = ref<BuiltFont | null>(null)
+let autoTimer: ReturnType<typeof setTimeout> | undefined
+let rebuildQueued = false
 
 const schemeOptions = [
   { value: 'he', label: '鹤形 · 小鹤官方 8409 字' },
   { value: 'aux', label: '自定义码表 · 字=码' },
+]
+
+const placementOptions = [
+  { value: 'inside', label: 'em box 内 · 缩小原字（行高不变）' },
+  { value: 'above', label: 'em box 上 · 原字 100%（行高变大）' },
 ]
 
 const modeOptions = computed(() => {
@@ -52,9 +71,63 @@ const modeOptions = computed(() => {
 
 const words = computed(() => sampleText.value.trim().split(/\s+/).filter(Boolean).slice(0, 8))
 const bigText = computed(() => sampleText.value.trim() || '你好 事实 鹤形')
+const compareText = computed(() => bigText.value)
+const DEMO_EXTRA_CHARS = new Set([...'‑∼⺍ㄟ一丨丶丷丿乛习事于亻你入冫刂厶口基大女好子字学宀实小开形木末根氵法纟给自艮车输首鸟鹤'])
+const demoMissing = computed(() => {
+  if (result.value) return []
+  const missing = new Set<string>()
+  for (const ch of bigText.value) {
+    const cp = ch.codePointAt(0)!
+    if (ch.trim() && !(cp >= 0x20 && cp <= 0x7e) && !DEMO_EXTRA_CHARS.has(ch)) missing.add(ch)
+  }
+  return [...missing]
+})
+const previewScale = computed(() => result.value?.baseScale ?? DEFAULT_LAYOUT.baseScale)
+const previewPlacement = computed(() => result.value?.placement ?? 'inside')
+const sliderDefaults = computed(() => {
+  const preset = placement.value === 'above' ? ABOVE_LAYOUT : DEFAULT_LAYOUT
+  return { baseScale: preset.baseScale, annScale: preset.annScale, annY: preset.annY }
+})
+
+function resetSlider(key: 'baseScale' | 'annScale' | 'annY') {
+  if (busy.value) return
+  const value = sliderDefaults.value[key]
+  if (key === 'baseScale') baseScale.value = value
+  else if (key === 'annScale') annScale.value = value
+  else annY.value = value
+}
+
+async function loadBuiltinBase(): Promise<Uint8Array> {
+  if (builtinBaseBytes.value) return builtinBaseBytes.value
+  if (!builtinBasePromise) {
+    builtinBasePromise = fetch('/builtin-wenkai.ttf')
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const bytes = new Uint8Array(await res.arrayBuffer())
+        builtinBaseBytes.value = bytes
+        return bytes
+      })
+      .catch((err) => {
+        builtinBasePromise = null
+        throw err
+      })
+  }
+  return builtinBasePromise
+}
+
+watch(demoMissing, (missing) => {
+  if (missing.length) scheduleAuto(0)
+}, { immediate: true })
 
 watch(scheme, (value) => {
   if (value === 'aux') mode.value = 'code'
+})
+
+watch(placement, (value) => {
+  const preset = value === 'above' ? ABOVE_LAYOUT : DEFAULT_LAYOUT
+  baseScale.value = preset.baseScale
+  annScale.value = preset.annScale
+  annY.value = preset.annY
 })
 
 watch(scheme, (value) => {
@@ -65,17 +138,62 @@ watch(scheme, (value) => {
   }
 })
 
+function scheduleAuto(delay = 250) {
+  if (autoTimer) clearTimeout(autoTimer)
+  autoTimer = setTimeout(() => {
+    autoTimer = undefined
+    void generate(true)
+  }, delay)
+}
+
+watch(
+  [scheme, mode, family, subset, placement, baseScale, annScale, annY, auxText],
+  () => scheduleAuto(),
+)
+
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
+function resetBasePreview() {
+  if (basePreviewFace && typeof document !== 'undefined') document.fonts.delete(basePreviewFace)
+  basePreviewFace = null
+  basePreviewFamily.value = BUILTIN_BASE_FAMILY
+}
+
+function resetGeneratedPreview() {
+  if (generatedPreviewFace && typeof document !== 'undefined') document.fonts.delete(generatedPreviewFace)
+  generatedPreviewFace = null
+}
+
+async function registerBasePreview(bytes: Uint8Array) {
+  if (typeof document === 'undefined') return
+  resetBasePreview()
+  try {
+    const family = `Xingzhu Base Preview ${Date.now()}`
+    const face = new FontFace(family, bytes.slice().buffer)
+    await face.load()
+    document.fonts.add(face)
+    basePreviewFace = face
+    basePreviewFamily.value = `"${family}", "LXGW WenKai", "Kaiti SC", serif`
+  } catch {
+    // The comparison falls back to the built-in LXGW WenKai.
+  }
+}
+
 async function onBaseChange(files: File[]) {
+  if (busy.value) return
   error.value = ''
   result.value?.url && URL.revokeObjectURL(result.value.url)
   result.value = null
   baseFile.value = files[0] ?? null
   baseBytes.value = null
-  if (!baseFile.value) return
+  resetGeneratedPreview()
+  resetBasePreview()
+  if (!baseFile.value) {
+    scheduleAuto(0)
+    return
+  }
   if (baseFile.value.size > 80 * 1024 * 1024) {
     error.value = '基底字体超过 80MB，请换一个更小的字体文件。'
     baseFile.value = null
@@ -89,13 +207,16 @@ async function onBaseChange(files: File[]) {
   }
   try {
     baseBytes.value = new Uint8Array(await baseFile.value.arrayBuffer())
-    previewFamily.value = '"Xingzhu Demo", "LXGW WenKai", "Kaiti SC", serif'
+    previewFamily.value = DEMO_SMALL_FAMILY
+    await registerBasePreview(baseBytes.value)
+    scheduleAuto(0)
   } catch (err) {
     error.value = `读取字体失败：${errorMessage(err)}`
   }
 }
 
 async function onAuxChange(files: File[]) {
+  if (busy.value) return
   error.value = ''
   auxFile.value = files[0] ?? null
   auxText.value = ''
@@ -105,6 +226,7 @@ async function onAuxChange(files: File[]) {
     const text = await auxFile.value.text()
     auxText.value = text
     auxCount.value = Object.keys(parseAuxScheme(text).chars).length
+    scheduleAuto(0)
   } catch (err) {
     error.value = `读取码表失败：${errorMessage(err)}`
   }
@@ -119,13 +241,17 @@ function safeFileName(name: string): string {
   return `${name.replace(/[^A-Za-z0-9]+/g, '') || 'Xingzhu'}-Regular.ttf`
 }
 
-async function generate() {
-  if (busy.value) return
-  error.value = ''
-  if (!baseBytes.value || !baseFile.value) {
-    error.value = '请先上传基底字体（TTF 或 OTF）。'
+async function generate(auto = false) {
+  if (autoTimer) {
+    clearTimeout(autoTimer)
+    autoTimer = undefined
+  }
+  if (busy.value) {
+    if (auto) rebuildQueued = true
     return
   }
+  error.value = ''
+  if (baseFile.value && !baseBytes.value) return
 
   let schemeData: Scheme
   if (scheme.value === 'he') {
@@ -142,23 +268,42 @@ async function generate() {
     }
   }
 
+  const buildMode = scheme.value === 'aux' ? 'code' : mode.value
+  const buildFamily = family.value.trim() || undefined
+  const buildSubset = subset.value
+  const buildPlacement = placement.value
+  const buildScale = baseScale.value
+  const buildAnnScale = annScale.value
+  const buildAnnY = annY.value
+
   busy.value = true
+  rebuildQueued = false
   await nextTick()
   await new Promise(resolve => setTimeout(resolve, 30))
   try {
-    const { buildFont } = await import('@xingzhu/compiler')
+    let buildBase = baseBytes.value
+    if (!buildBase) {
+      try {
+        buildBase = await loadBuiltinBase()
+      } catch (err) {
+        error.value = `加载内置 LXGW WenKai 失败：${errorMessage(err)}`
+        return
+      }
+    }
+    const { buildFont } = await import('@froq/xingzhu-compiler')
     const res = buildFont({
-      base: baseBytes.value,
+      base: buildBase,
       scheme: schemeData,
-      mode: scheme.value === 'aux' ? 'code' : mode.value,
-      family: family.value.trim() || undefined,
-      subset: subset.value,
+      mode: buildMode,
+      family: buildFamily,
+      subset: buildSubset,
       layout: {
-        baseScale: baseScale.value,
-        baseShift: DEFAULT_LAYOUT.baseShift,
-        annScale: annScale.value,
-        annY: annY.value,
+        baseScale: buildScale,
+        baseShift: buildPlacement === 'above' ? 0 : DEFAULT_LAYOUT.baseShift,
+        annScale: buildAnnScale,
+        annY: buildAnnY,
         gap: DEFAULT_LAYOUT.gap,
+        placement: buildPlacement,
       },
     })
     const copy = new Uint8Array(res.buffer)
@@ -167,10 +312,13 @@ async function generate() {
     if (result.value?.url) URL.revokeObjectURL(result.value.url)
 
     if (typeof document !== 'undefined') {
-      const face = new FontFace(res.family, copy.buffer)
+      resetGeneratedPreview()
+      const previewAlias = `Xingzhu Preview ${Date.now()}`
+      const face = new FontFace(previewAlias, copy.buffer)
       await face.load()
       document.fonts.add(face)
-      previewFamily.value = `"${res.family}", "Xingzhu Demo", "LXGW WenKai", "Kaiti SC", serif`
+      generatedPreviewFace = face
+      previewFamily.value = `"${previewAlias}", "${res.family}", "Xingzhu Demo", "LXGW WenKai", "Kaiti SC", serif`
     }
 
     result.value = {
@@ -181,16 +329,25 @@ async function generate() {
       annotated: res.annotated,
       skipped: res.skipped,
       glyphCount: res.glyphCount,
+      baseScale: buildScale,
+      placement: buildPlacement,
     }
   } catch (err) {
     error.value = `生成失败：${errorMessage(err)}`
   } finally {
     busy.value = false
+    if (rebuildQueued) {
+      rebuildQueued = false
+      scheduleAuto(50)
+    }
   }
 }
 
 onBeforeUnmount(() => {
+  if (autoTimer) clearTimeout(autoTimer)
   if (result.value?.url) URL.revokeObjectURL(result.value.url)
+  resetGeneratedPreview()
+  resetBasePreview()
 })
 </script>
 
@@ -199,7 +356,6 @@ onBeforeUnmount(() => {
     <header class="topbar">
       <a class="brand" href="#">
         <span class="brand-name">形注</span>
-        <span class="brand-latin">Xingzhu</span>
       </a>
       <nav class="topnav" aria-label="Links">
         <a href="https://github.com/0froq/xingzhu" target="_blank" rel="noopener">GitHub</a>
@@ -210,8 +366,7 @@ onBeforeUnmount(() => {
 
     <section class="hero">
       <div>
-        <p class="eyebrow">Annotated CJK fonts · 字形注记</p>
-        <h1>让字形<br>自己<em>解释</em>自己。</h1>
+        <h1>给字<em>形</em><br>加<em>注</em>。</h1>
       </div>
       <p class="hero-copy">
         形注把形码直接画进字体里：候选字上方自己带着<strong>首末字根</strong>或<strong>辅助码</strong>。
@@ -220,10 +375,8 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="studio" aria-label="字体生成器">
-      <div class="studio-controls">
-        <div>
-          <p class="section-label"><span class="step-no">1</span>基底与方案</p>
-        </div>
+      <div class="studio-controls" :class="{ 'is-busy': busy }">
+        <p class="section-label">基底与方案</p>
 
         <div class="control-stack">
           <FileUpload
@@ -232,12 +385,13 @@ onBeforeUnmount(() => {
             hint="TTF / OTF，本地处理，不上传服务器"
             clear-label="移除基底字体"
             :reset-key="baseResetKey"
+            :disabled="busy"
             accept=".ttf,.otf,font/ttf,font/otf"
             @change="onBaseChange"
           />
 
-          <Select v-model="scheme" label="注记方案" :options="schemeOptions" />
-          <Select v-model="mode" label="注记内容" :options="modeOptions" :disabled="scheme === 'aux'" />
+          <Select v-model="scheme" label="注记方案" :options="schemeOptions" :disabled="busy" />
+          <Select v-model="mode" label="注记内容" :options="modeOptions" :disabled="busy || scheme === 'aux'" />
 
           <template v-if="scheme === 'aux'">
             <FileUpload
@@ -246,6 +400,7 @@ onBeforeUnmount(() => {
               hint="每行 字=码，例如 你=rx"
               clear-label="移除码表"
               :reset-key="auxResetKey"
+              :disabled="busy"
               accept=".txt,text/plain"
               @change="onAuxChange"
             />
@@ -256,62 +411,120 @@ onBeforeUnmount(() => {
             v-model="family"
             label="输出字体家族名"
             placeholder="留空则自动使用 Xingzhu <基底名>"
+            :disabled="busy"
           />
         </div>
 
-        <div>
-          <p class="section-label"><span class="step-no">2</span>字形比例</p>
-        </div>
+        <p class="section-label">字形比例</p>
 
         <div class="control-stack">
-          <Slider v-model="baseScale" label="原字缩放" :min="0.5" :max="0.85" :step="0.01" />
-          <Slider v-model="annScale" label="注记缩放" :min="0.16" :max="0.45" :step="0.01" />
-          <Slider v-model="annY" label="注记基线" :min="0.42" :max="0.75" :step="0.01" />
-          <label class="check-row">
-            <input v-model="subset" type="checkbox">
-            <span>仅保留标注字、注记字根和 ASCII，减小字体体积</span>
-          </label>
+          <Select v-model="placement" label="注记方案" :options="placementOptions" :disabled="busy" />
+          <div class="slider-field">
+            <Slider v-model="baseScale" label="原字缩放" :min="0.5" :max="1.1" :step="0.01" :disabled="busy" />
+            <button
+              type="button"
+              class="slider-reset"
+              :disabled="busy || baseScale === sliderDefaults.baseScale"
+              @click="resetSlider('baseScale')"
+            >重置</button>
+          </div>
+          <div class="slider-field">
+            <Slider v-model="annScale" label="注记缩放" :min="0.16" :max="0.55" :step="0.01" :disabled="busy" />
+            <button
+              type="button"
+              class="slider-reset"
+              :disabled="busy || annScale === sliderDefaults.annScale"
+              @click="resetSlider('annScale')"
+            >重置</button>
+          </div>
+          <div class="slider-field">
+            <Slider v-model="annY" label="注记基线" :min="0.42" :max="1.2" :step="0.01" :disabled="busy" />
+            <button
+              type="button"
+              class="slider-reset"
+              :disabled="busy || annY === sliderDefaults.annY"
+              @click="resetSlider('annY')"
+            >重置</button>
+          </div>
+          <Checkbox v-model="subset" label="仅保留标注字、注记字根和 ASCII" :disabled="busy" />
         </div>
 
         <div class="actions">
-          <Button :disabled="busy" @click="generate">
-            {{ busy ? '生成中…' : '生成学习字体' }}
-          </Button>
-          <a v-if="result" class="download-link" :href="result.url" :download="result.fileName">
-            下载 {{ result.fileName }} · {{ result.size }}
+          <a
+            v-if="result"
+            class="download-link"
+            :href="result.url"
+            :download="result.fileName"
+            :title="result.fileName"
+          >
+            下载字体 <span>{{ result.size }}</span>
           </a>
+          <Button :disabled="busy" @click="generate()">
+            {{ busy ? '处理中…' : result ? '重新生成' : '生成学习字体' }}
+          </Button>
         </div>
 
         <Alert v-if="error" title="出错了" announcement="assertive">{{ error }}</Alert>
 
         <p v-if="result" class="studio-note">
           已标注 {{ result.annotated }} 字，跳过 {{ result.skipped }} 字，输出字形 {{ result.glyphCount }} 个。
-          {{ baseFile ? `基底：${baseFile.name}` : '' }}
+          基底：{{ baseFile ? baseFile.name : '内置 LXGW WenKai' }}
         </p>
         <p v-else class="studio-note">
-          当前预览使用内置的示例字体。上传一款基底字体后点击「生成学习字体」，就会在浏览器里生成你的版本并自动应用预览。
+          未上传时使用内置 LXGW WenKai，修改左侧选项或输入新文字会自动生成预览；上传字体后改用你的基底。
         </p>
       </div>
 
-      <div class="studio-preview">
+      <div class="studio-preview" :class="{ 'is-busy': busy }">
+        <div v-if="busy" class="playground-busy" role="status" aria-live="polite">
+          <span class="processing-spinner" aria-hidden="true" />
+          <span>正在生成字体…</span>
+        </div>
+
         <div class="preview-head">
-          <p class="section-label"><span class="step-no">3</span>候选窗预览</p>
+          <p class="section-label">候选窗预览</p>
           <span class="preview-name">{{ result ? result.family : 'Xingzhu Demo' }} · 20pt / 44pt</span>
         </div>
 
-        <div class="preview-stage">
+        <label class="sample-input">
+          <span class="sample-input-head">
+            <span>预览文字</span>
+            <em>输入即预览</em>
+          </span>
+          <input v-model="sampleText" maxlength="60" placeholder="输入几个词，用空格分隔">
+        </label>
+
+        <div class="preview-stage" :class="{ 'is-above': previewPlacement === 'above' }" :aria-busy="busy">
           <p class="big-specimen" :style="{ fontFamily: previewFamily }">{{ bigText }}</p>
           <div class="candidate-panel" :style="{ fontFamily: previewFamily }">
             <span v-for="(word, index) in words" :key="word + index" class="candidate-item" :class="{ 'is-active': index === 0 }">
               <span class="candidate-label">{{ index + 1 }}.</span>{{ word }}
             </span>
           </div>
-        </div>
 
-        <label class="sample-input">
-          <span>预览文字</span>
-          <input v-model="sampleText" maxlength="60" placeholder="输入几个词，用空格分隔">
-        </label>
+          <div class="size-compare">
+            <div class="size-compare-head">
+              <p class="section-label">同字号大小对比</p>
+              <span class="preview-name">同为 {{ COMPARE_SIZE }}px · 原字缩放 {{ Math.round(previewScale * 100) }}%</span>
+            </div>
+            <div class="size-compare-row" :style="{ fontFamily: basePreviewFamily }">
+              <span class="size-compare-tag">原基底</span>
+              <span class="size-compare-text">{{ compareText }}</span>
+            </div>
+            <div class="size-compare-row" :style="{ fontFamily: previewFamily }">
+              <span class="size-compare-tag">形注</span>
+              <span class="size-compare-text">{{ compareText }}</span>
+            </div>
+            <p class="size-compare-note">
+              <template v-if="previewPlacement === 'above'">
+                两行使用相同 font-size。形注保留原字轮廓，注记画在 em box 上方并抬高字体上沿，行高会变成约 1.55em。
+              </template>
+              <template v-else>
+                两行使用相同 font-size。形注里的原字轮廓按 {{ Math.round(previewScale * 100) }}% 绘制，空出的上方用来放注记。
+              </template>
+            </p>
+          </div>
+        </div>
 
         <div v-if="result" class="preview-head">
           <Badge>{{ result.annotated }} chars</Badge>
@@ -330,7 +543,7 @@ onBeforeUnmount(() => {
       <div>
         <h2>只改字形</h2>
         <p>
-          基于基础字体副本生成新家族，保留原来的 cmap、字宽和行高。注记放在 em box 内部，不会再把候选窗撑跳。
+          基于基础字体副本生成新家族，保留原来的 cmap 和字宽。注记可以收在 em box 内，也可以放到 em box 上方并抬高字体上升部。
         </p>
       </div>
       <div>
@@ -352,17 +565,21 @@ pnpm build
 
 node packages/cli/bin.mjs build \
   --base ~/Library/Fonts/LXGWWenKai-Regular.ttf \
-  --scheme he --mode parts \
+  --scheme he --mode parts --placement above \
   --out dist/XingzhuWenKai-Regular.ttf \
   --family "Xingzhu WenKai" --subset</pre>
       </div>
     </section>
 
     <footer class="footer">
-      <span>形注 Xingzhu · MIT · 参考 Furifont 的字体注记思路</span>
       <span>
-        数据来自 <a href="https://www.flypy.cc/ix" target="_blank" rel="noopener">小鹤音形查形</a>，
-        基底字体需遵守各自的授权。
+        形注 Xingzhu · <a href="https://github.com/0froq" target="_blank" rel="noopener">froQ</a> 的项目 ·
+        <a href="https://github.com/0froq/xingzhu/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> 许可
+      </span>
+      <span>
+        内置 LXGW WenKai 及生成的形注字体遵循 SIL OFL 1.1 许可 ·
+        <a href="https://www.flypy.cc/ix" target="_blank" rel="noopener">小鹤音形查形</a>数据仅作学习用途 ·
+        参考 <a href="https://github.com/antfu/furifont" target="_blank" rel="noopener">Furifont</a> 的字体注记思路
       </span>
     </footer>
   </main>

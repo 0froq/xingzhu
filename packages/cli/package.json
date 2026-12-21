@@ -1,9 +1,30 @@
 {
-  "name": "xingzhu",
+  "name": "@froq/xingzhu",
   "type": "module",
   "version": "0.1.0",
   "description": "Build annotated CJK learning fonts from any base font",
   "license": "MIT",
+  "author": "froQ",
+  "homepage": "https://github.com/0froq/xingzhu#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0froq/xingzhu.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/0froq/xingzhu/issues"
+  },
+  "keywords": [
+    "cjk",
+    "font",
+    "rime",
+    "flypy",
+    "xingzhu",
+    "annotation"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
@@ -22,7 +43,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@xingzhu/compiler": "workspace:*",
-    "@xingzhu/core": "workspace:*"
+    "@froq/xingzhu-compiler": "workspace:*",
+    "@froq/xingzhu-core": "workspace:*"
   }
 }

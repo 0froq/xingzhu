@@ -22,12 +22,16 @@ export interface AnnotationPlan {
   fallback: string[]
 }
 
+export type AnnotationPlacement = 'inside' | 'above'
+
 export interface LayoutOptions {
   baseScale: number
   baseShift: number
   annScale: number
   annY: number
   gap: number
+  /** `inside` keeps metrics unchanged. `above` draws over the em box and raises the ascender. */
+  placement?: AnnotationPlacement
 }
 
 export const DEFAULT_LAYOUT: LayoutOptions = {
@@ -36,4 +40,15 @@ export const DEFAULT_LAYOUT: LayoutOptions = {
   annScale: 0.34,
   annY: 0.62,
   gap: 0.03,
+  placement: 'inside',
+}
+
+/** Furifont-style: keep the base glyph at 100%, draw the annotation above the em box, grow line metrics. */
+export const ABOVE_LAYOUT: LayoutOptions = {
+  baseScale: 1,
+  baseShift: 0,
+  annScale: 0.36,
+  annY: 0.96,
+  gap: 0.03,
+  placement: 'above',
 }

@@ -1,7 +1,7 @@
 import { createFont } from 'fonteditor-core'
 import type { TTF } from 'fonteditor-core'
-import { DEFAULT_LAYOUT, planAnnotation } from '@xingzhu/core'
-import type { AnnotationMode, LayoutOptions, Scheme } from '@xingzhu/core'
+import { DEFAULT_LAYOUT, planAnnotation } from '@froq/xingzhu-core'
+import type { AnnotationMode, AnnotationPlacement, LayoutOptions, Scheme } from '@froq/xingzhu-core'
 
 export interface BuildOptions {
   /** Base font bytes: TTF (OTF is read and written back as TTF by fonteditor-core). */
@@ -76,6 +76,7 @@ function transformContours(contours: TTF.Contour[], scale: number, dx: number, d
 export function buildFont(options: BuildOptions): BuildResult {
   const mode = options.mode ?? 'parts'
   const layout: LayoutOptions = { ...DEFAULT_LAYOUT, ...options.layout }
+  const placement: AnnotationPlacement = layout.placement ?? 'inside'
   const baseBytes = options.base instanceof Uint8Array ? options.base : new Uint8Array(options.base)
   const type = options.baseType ?? detectType(baseBytes)
 
@@ -150,6 +151,7 @@ export function buildFont(options: BuildOptions): BuildResult {
 
   let annotated = 0
   let skipped = 0
+  let maxAnnotatedY = -Infinity
   for (const ch of targetChars) {
     if (!plans.has(ch)) continue
     const cp = ch.codePointAt(0)!
@@ -189,7 +191,19 @@ export function buildFont(options: BuildOptions): BuildResult {
     glyph.yMin = Math.min(...ys)
     glyph.yMax = Math.max(...ys)
     glyph.leftSideBearing = glyph.xMin
+    maxAnnotatedY = Math.max(maxAnnotatedY, glyph.yMax)
     annotated++
+  }
+
+  if (placement === 'above' && annotated > 0) {
+    const requiredAscent = Math.ceil(maxAnnotatedY + upm * 0.01)
+    if (requiredAscent > ttf.hhea.ascent) ttf.hhea.ascent = requiredAscent
+    const os2 = ttf['OS/2']
+    if (os2) {
+      if (requiredAscent > os2.usWinAscent) os2.usWinAscent = requiredAscent
+      if (os2.fsSelection & 0x80) os2.sTypoAscender = Math.max(os2.sTypoAscender, requiredAscent)
+    }
+    if (requiredAscent > ttf.head.yMax) ttf.head.yMax = requiredAscent
   }
 
   const name = ttf.name as unknown as FontName

@@ -23,8 +23,8 @@ export default defineNuxtConfig({
     fileURLToPath(new URL('./vendor/ui/src/tokens.css', import.meta.url)),
     '@fontsource-variable/geist/index.css',
     '@fontsource-variable/geist-mono/index.css',
-    '@fontsource/instrument-serif/400.css',
-    '@fontsource/instrument-serif/400-italic.css',
+    'lxgw-wenkai-webfont/lxgwwenkai-regular.css',
+    'lxgw-wenkai-webfont/lxgwwenkai-bold.css',
     fileURLToPath(new URL('./app/assets/css/app.css', import.meta.url)),
   ],
   app: {

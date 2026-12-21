@@ -10,11 +10,11 @@
     "node": ">=24.22.0"
   },
   "scripts": {
-    "build": "pnpm -F @xingzhu/core -F @xingzhu/compiler -F xingzhu run build",
+    "build": "pnpm -F @froq/xingzhu-core -F @froq/xingzhu-compiler -F @froq/xingzhu run build",
     "build:all": "pnpm build && pnpm -F @xingzhu/app run build",
     "dev": "pnpm build && pnpm -F @xingzhu/app run dev",
     "generate": "pnpm build && pnpm -F @xingzhu/app run generate",
-    "typecheck": "pnpm -F @xingzhu/core -F @xingzhu/compiler -F xingzhu -F @xingzhu/app run typecheck",
+    "typecheck": "pnpm -F @froq/xingzhu-core -F @froq/xingzhu-compiler -F @froq/xingzhu -F @xingzhu/app run typecheck",
     "data:fetch": "node scripts/fetch-ixdata.mjs",
     "deploy": "void deploy --platform cloudflare"
   },

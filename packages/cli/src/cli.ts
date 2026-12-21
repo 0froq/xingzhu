@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildFont } from '@xingzhu/compiler'
-import { DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@xingzhu/core'
-import type { AnnotationMode, Scheme } from '@xingzhu/core'
+import { buildFont } from '@froq/xingzhu-compiler'
+import { ABOVE_LAYOUT, DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@froq/xingzhu-core'
+import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
 
 const HELP = `Usage: xingzhu build --base <font.ttf> --out <out.ttf> [options]
 
@@ -20,6 +20,7 @@ Options:
   --ann-scale <n>            annotation scale (default ${DEFAULT_LAYOUT.annScale})
   --ann-y <n>                annotation baseline in em (default ${DEFAULT_LAYOUT.annY})
   --gap <n>                  gap between annotation tokens in em (default ${DEFAULT_LAYOUT.gap})
+  --placement inside|above   inside shrinks the base glyph; above keeps it and raises metrics (default: inside)
 `
 
 function num(value: string | undefined, fallback: number): number {
@@ -47,6 +48,7 @@ function main(): void {
       'ann-scale': { type: 'string' },
       'ann-y': { type: 'string' },
       gap: { type: 'string' },
+      placement: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   })
@@ -71,6 +73,7 @@ function main(): void {
 
   const base = new Uint8Array(readFileSync(resolve(values.base)))
   const out = resolve(values.out)
+  const preset = values.placement === 'above' ? ABOVE_LAYOUT : DEFAULT_LAYOUT
   const result = buildFont({
     base,
     scheme,
@@ -80,11 +83,12 @@ function main(): void {
     chars: values.chars ? [...values.chars] : undefined,
     subset: values.subset,
     layout: {
-      baseScale: num(values['base-scale'], DEFAULT_LAYOUT.baseScale),
-      baseShift: num(values['base-shift'], DEFAULT_LAYOUT.baseShift),
-      annScale: num(values['ann-scale'], DEFAULT_LAYOUT.annScale),
-      annY: num(values['ann-y'], DEFAULT_LAYOUT.annY),
-      gap: num(values.gap, DEFAULT_LAYOUT.gap),
+      baseScale: num(values['base-scale'], preset.baseScale),
+      baseShift: num(values['base-shift'], preset.baseShift),
+      annScale: num(values['ann-scale'], preset.annScale),
+      annY: num(values['ann-y'], preset.annY),
+      gap: num(values.gap, preset.gap),
+      placement: (values.placement as AnnotationPlacement) ?? DEFAULT_LAYOUT.placement,
     },
   })
   mkdirSync(dirname(out), { recursive: true })

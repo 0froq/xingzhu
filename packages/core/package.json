@@ -1,9 +1,28 @@
 {
-  "name": "@xingzhu/core",
+  "name": "@froq/xingzhu-core",
   "type": "module",
   "version": "0.1.0",
   "description": "Annotation data adapters, schemes and layout defaults for Xingzhu",
   "license": "MIT",
+  "author": "froQ",
+  "homepage": "https://github.com/0froq/xingzhu#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0froq/xingzhu.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/0froq/xingzhu/issues"
+  },
+  "keywords": [
+    "cjk",
+    "font",
+    "flypy",
+    "xingzhu"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
