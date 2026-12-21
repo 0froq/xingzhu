@@ -7,7 +7,7 @@
   "license": "MIT",
   "packageManager": "pnpm@12.11.2",
   "engines": {
-    "node": "^24.21.0 || >=26.0.0"
+    "node": ">=24.22.0"
   },
   "scripts": {
     "build": "pnpm -F @xingzhu/core -F @xingzhu/compiler -F xingzhu run build",
@@ -15,11 +15,13 @@
     "dev": "pnpm build && pnpm -F @xingzhu/app run dev",
     "generate": "pnpm build && pnpm -F @xingzhu/app run generate",
     "typecheck": "pnpm -F @xingzhu/core -F @xingzhu/compiler -F xingzhu -F @xingzhu/app run typecheck",
-    "data:fetch": "node scripts/fetch-ixdata.mjs"
+    "data:fetch": "node scripts/fetch-ixdata.mjs",
+    "deploy": "void deploy --platform cloudflare"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "tsdown": "^0.15.0",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "void": "^1.13.0"
   }
 }

@@ -4,6 +4,7 @@ packages:
 catalogMode: prefer
 allowBuilds:
   esbuild: true
+  workerd: true
   simple-git-hooks: true
   vue-demi: true
 

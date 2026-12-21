@@ -70,6 +70,21 @@ node packages/cli/bin.mjs build --base <font.ttf> --out out.ttf --scheme he --mo
 - 生成字体自动改名（默认 `Xingzhu <BaseFamily>`），不覆盖原字体。
 - 官方数据只覆盖 8409 字，其他字保留原字形，由字体 fallback 负责；多字符描述型字根会回退到辅助码字母。
 
+## 部署
+
+网站是纯静态站点：字体生成在浏览器本地完成，不需要服务端。已用 Void 部署：
+
+```sh
+pnpm deploy
+```
+
+- 目标：Cloudflare Worker 静态资源（`appType: 'static'`），配置在 `void.config.ts`
+- 当前地址：<https://xingzhu.sayhola.workers.dev>
+- `void.lock.json` 记录已部署资源，随仓库提交；新环境部署需要 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`
+- 构建时会把 `packages/core/data/ixdata.json` 打进产物，Void 的构建命令是 `pnpm generate`
+
+如果以后需要服务端能力（例如服务端上传处理、字体存储、统计），再把 `appType` 改成 `framework` 并加 Nuxt server routes。
+
 ## 数据与许可
 
 - 官方查形数据：`packages/core/data/ixdata.json`，来自 `https://www.flypy.cc/ix/ixdata.json`，可用 `pnpm data:fetch` 更新。仅作学习用途，批量分发前请确认小鹤相关条款。
