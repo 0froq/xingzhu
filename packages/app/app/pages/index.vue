@@ -355,6 +355,10 @@ onBeforeUnmount(() => {
   <main class="page">
     <header class="topbar">
       <a class="brand" href="#">
+        <picture class="brand-icon">
+          <source media="(prefers-color-scheme: dark)" srcset="/icon-dark.svg">
+          <img src="/icon-light.svg" alt="" width="30" height="30">
+        </picture>
         <span class="brand-name">形注</span>
       </a>
       <nav class="topnav" aria-label="Links">

@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="packages/app/public/icon-dark.svg">
+    <img src="packages/app/public/icon-light.svg" width="88" height="88" alt="形注">
+  </picture>
+</p>
+
 # 形注 Xingzhu
 
 <p align="center">
