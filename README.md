@@ -2,7 +2,6 @@
 
 给任意 CJK 字体生成「带形码注记的学习字体」。灵感来自 [antfu/furifont](https://github.com/antfu/furifont)：把注释直接画进字形，文本保持纯字符，Rime 候选窗只要换 `font_face` 就能显示，不需要插件或悬浮窗。
 
-![Xingzhu](packages/app/public/demo-xingzhu.ttf)
 
 ## 仓库结构
 
