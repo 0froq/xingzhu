@@ -51,21 +51,21 @@ let autoTimer: ReturnType<typeof setTimeout> | undefined
 let rebuildQueued = false
 
 const schemeOptions = [
-  { value: 'he', label: '鹤形 · 小鹤官方 8409 字' },
-  { value: 'aux', label: '自定义码表 · 字=码' },
+  { value: 'he', label: '小鹤查形（内置 8409 字）' },
+  { value: 'aux', label: '自定义码表' },
 ]
 
 const placementOptions = [
-  { value: 'inside', label: 'em box 内 · 缩小原字（行高不变）' },
-  { value: 'above', label: 'em box 上 · 原字 100%（行高变大）' },
+  { value: 'inside', label: '字形内（缩小原字，行高不变）' },
+  { value: 'above', label: '字形上方（原字不缩小，行高变高）' },
 ]
 
 const modeOptions = computed(() => {
   if (scheme.value === 'aux') return [{ value: 'code', label: '辅助码' }]
   return [
-    { value: 'parts', label: '形部 · 首末字根' },
+    { value: 'parts', label: '首末字根' },
     { value: 'code', label: '辅助码' },
-    { value: 'both', label: '形部 + 辅助码' },
+    { value: 'both', label: '首末字根和辅助码' },
   ]
 })
 
@@ -376,28 +376,28 @@ onBeforeUnmount(() => {
 
     <section class="studio" aria-label="字体生成器">
       <div class="studio-controls" :class="{ 'is-busy': busy }">
-        <p class="section-label">基底与方案</p>
+        <p class="section-label">字体与码表</p>
 
         <div class="control-stack">
           <FileUpload
-            label="基底字体"
+            label="基础字体"
             choose-text="选择字体文件"
-            hint="TTF / OTF，本地处理，不上传服务器"
-            clear-label="移除基底字体"
+            hint="支持 TTF 和 OTF，只在本机读取"
+            clear-label="移除基础字体"
             :reset-key="baseResetKey"
             :disabled="busy"
             accept=".ttf,.otf,font/ttf,font/otf"
             @change="onBaseChange"
           />
 
-          <Select v-model="scheme" label="注记方案" :options="schemeOptions" :disabled="busy" />
-          <Select v-model="mode" label="注记内容" :options="modeOptions" :disabled="busy || scheme === 'aux'" />
+          <Select v-model="scheme" label="标注方案" :options="schemeOptions" :disabled="busy" />
+          <Select v-model="mode" label="标注内容" :options="modeOptions" :disabled="busy || scheme === 'aux'" />
 
           <template v-if="scheme === 'aux'">
             <FileUpload
-              label="辅助码表"
-              choose-text="选择 字=码 文件"
-              hint="每行 字=码，例如 你=rx"
+              label="码表文件"
+              choose-text="选择码表文件"
+              hint="每行一个 字=码，例如 你=rx"
               clear-label="移除码表"
               :reset-key="auxResetKey"
               :disabled="busy"
@@ -409,16 +409,16 @@ onBeforeUnmount(() => {
 
           <TextInput
             v-model="family"
-            label="输出字体家族名"
-            placeholder="留空则自动使用 Xingzhu <基底名>"
+            label="字体名称"
+            placeholder="留空时使用 Xingzhu <基础字体名>"
             :disabled="busy"
           />
         </div>
 
-        <p class="section-label">字形比例</p>
+        <p class="section-label">标注布局</p>
 
         <div class="control-stack">
-          <Select v-model="placement" label="注记方案" :options="placementOptions" :disabled="busy" />
+          <Select v-model="placement" label="标注位置" :options="placementOptions" :disabled="busy" />
           <div class="slider-field">
             <Slider v-model="baseScale" label="原字缩放" :min="0.5" :max="1.1" :step="0.01" :disabled="busy" />
             <button
@@ -429,7 +429,7 @@ onBeforeUnmount(() => {
             >重置</button>
           </div>
           <div class="slider-field">
-            <Slider v-model="annScale" label="注记缩放" :min="0.16" :max="0.55" :step="0.01" :disabled="busy" />
+            <Slider v-model="annScale" label="标注缩放" :min="0.16" :max="0.55" :step="0.01" :disabled="busy" />
             <button
               type="button"
               class="slider-reset"
@@ -438,7 +438,7 @@ onBeforeUnmount(() => {
             >重置</button>
           </div>
           <div class="slider-field">
-            <Slider v-model="annY" label="注记基线" :min="0.42" :max="1.2" :step="0.01" :disabled="busy" />
+            <Slider v-model="annY" label="标注高度" :min="0.42" :max="1.2" :step="0.01" :disabled="busy" />
             <button
               type="button"
               class="slider-reset"
@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
               @click="resetSlider('annY')"
             >重置</button>
           </div>
-          <Checkbox v-model="subset" label="仅保留标注字、注记字根和 ASCII" :disabled="busy" />
+          <Checkbox v-model="subset" label="只保留标注用字和 ASCII" :disabled="busy" />
         </div>
 
         <div class="actions">
@@ -468,10 +468,10 @@ onBeforeUnmount(() => {
 
         <p v-if="result" class="studio-note">
           已标注 {{ result.annotated }} 字，跳过 {{ result.skipped }} 字，输出字形 {{ result.glyphCount }} 个。
-          基底：{{ baseFile ? baseFile.name : '内置 LXGW WenKai' }}
+          基础字体：{{ baseFile ? baseFile.name : '内置 LXGW WenKai' }}
         </p>
         <p v-else class="studio-note">
-          未上传时使用内置 LXGW WenKai，修改左侧选项或输入新文字会自动生成预览；上传字体后改用你的基底。
+          未选择字体时使用内置 LXGW WenKai。修改选项或预览文字后会自动重新生成。
         </p>
       </div>
 
