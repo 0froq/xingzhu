@@ -1,0 +1,30 @@
+{
+  "name": "@xingzhu/app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Xingzhu web studio: upload a base font and build an annotated learning font in the browser",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "catalog:prod",
+    "@fontsource-variable/geist-mono": "catalog:prod",
+    "@fontsource/instrument-serif": "catalog:prod",
+    "@froq/ui": "file:vendor/ui",
+    "@xingzhu/compiler": "workspace:*",
+    "@xingzhu/core": "workspace:*",
+    "nuxt": "catalog:prod",
+    "vue": "catalog:prod"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:dev",
+    "typescript": "catalog:dev",
+    "vue-tsc": "catalog:dev"
+  }
+}

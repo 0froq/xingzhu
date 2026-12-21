@@ -1,0 +1,100 @@
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { buildFont } from '@xingzhu/compiler'
+import { DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@xingzhu/core'
+import type { AnnotationMode, Scheme } from '@xingzhu/core'
+
+const HELP = `Usage: xingzhu build --base <font.ttf> --out <out.ttf> [options]
+
+Options:
+  --scheme he|aux            he: 小鹤官方查形数据, aux: char=code 码表 (default: he)
+  --aux-file <file>          char=code map for --scheme aux
+  --mode parts|code|both     annotation content (default: parts)
+  --family <name>            output font family (default: Xingzhu <BaseFamily>)
+  --style <name>             output style (default: Regular)
+  --chars <chars>            annotate only these chars (debug)
+  --subset                   keep only annotated chars, tokens and ASCII
+  --base-scale <n>           base glyph scale (default ${DEFAULT_LAYOUT.baseScale})
+  --base-shift <n>           base glyph vertical shift in em (default ${DEFAULT_LAYOUT.baseShift})
+  --ann-scale <n>            annotation scale (default ${DEFAULT_LAYOUT.annScale})
+  --ann-y <n>                annotation baseline in em (default ${DEFAULT_LAYOUT.annY})
+  --gap <n>                  gap between annotation tokens in em (default ${DEFAULT_LAYOUT.gap})
+`
+
+function num(value: string | undefined, fallback: number): number {
+  if (value === undefined) return fallback
+  const n = Number(value)
+  if (!Number.isFinite(n)) throw new Error(`invalid number: ${value}`)
+  return n
+}
+
+function main(): void {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      base: { type: 'string' },
+      out: { type: 'string' },
+      scheme: { type: 'string', default: 'he' },
+      'aux-file': { type: 'string' },
+      mode: { type: 'string', default: 'parts' },
+      family: { type: 'string' },
+      style: { type: 'string', default: 'Regular' },
+      chars: { type: 'string' },
+      subset: { type: 'boolean', default: false },
+      'base-scale': { type: 'string' },
+      'base-shift': { type: 'string' },
+      'ann-scale': { type: 'string' },
+      'ann-y': { type: 'string' },
+      gap: { type: 'string' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  })
+
+  const command = positionals[0]
+  if (values.help || command === 'help' || !command) {
+    process.stdout.write(HELP)
+    return
+  }
+  if (command !== 'build') throw new Error(`unknown command: ${command}`)
+
+  if (!values.base || !values.out) throw new Error('--base and --out are required')
+  let scheme: Scheme
+  if (values.scheme === 'he') {
+    scheme = loadHeScheme()
+  } else if (values.scheme === 'aux') {
+    if (!values['aux-file']) throw new Error('--aux-file is required for --scheme aux')
+    scheme = parseAuxScheme(readFileSync(resolve(values['aux-file']), 'utf8'))
+  } else {
+    throw new Error(`unknown scheme: ${values.scheme}`)
+  }
+
+  const base = new Uint8Array(readFileSync(resolve(values.base)))
+  const out = resolve(values.out)
+  const result = buildFont({
+    base,
+    scheme,
+    mode: (values.mode as AnnotationMode) ?? 'parts',
+    family: values.family,
+    style: values.style,
+    chars: values.chars ? [...values.chars] : undefined,
+    subset: values.subset,
+    layout: {
+      baseScale: num(values['base-scale'], DEFAULT_LAYOUT.baseScale),
+      baseShift: num(values['base-shift'], DEFAULT_LAYOUT.baseShift),
+      annScale: num(values['ann-scale'], DEFAULT_LAYOUT.annScale),
+      annY: num(values['ann-y'], DEFAULT_LAYOUT.annY),
+      gap: num(values.gap, DEFAULT_LAYOUT.gap),
+    },
+  })
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, result.buffer)
+  process.stdout.write(`annotated ${result.annotated} chars, skipped ${result.skipped}, family=${JSON.stringify(result.family)}, out=${out}\n`)
+}
+
+try {
+  main()
+} catch (error) {
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+  process.exitCode = 1
+}

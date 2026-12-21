@@ -1,0 +1,209 @@
+import { createFont } from 'fonteditor-core'
+import type { TTF } from 'fonteditor-core'
+import { DEFAULT_LAYOUT, planAnnotation } from '@xingzhu/core'
+import type { AnnotationMode, LayoutOptions, Scheme } from '@xingzhu/core'
+
+export interface BuildOptions {
+  /** Base font bytes: TTF (OTF is read and written back as TTF by fonteditor-core). */
+  base: ArrayBuffer | Uint8Array
+  baseType?: 'ttf' | 'otf' | 'woff'
+  scheme: Scheme
+  mode?: AnnotationMode
+  family?: string
+  style?: string
+  layout?: Partial<LayoutOptions>
+  /** Restrict annotation to these characters (useful for previews). */
+  chars?: string[]
+  /** Keep only annotated chars, their token chars and ASCII. */
+  subset?: boolean
+}
+
+export interface BuildResult {
+  buffer: Uint8Array
+  family: string
+  annotated: number
+  skipped: number
+  glyphCount: number
+}
+
+interface GlyphSnapshot {
+  contours: TTF.Contour[]
+  advanceWidth: number
+}
+
+interface FontName {
+  fontFamily?: string
+  fontSubFamily?: string
+  uniqueSubFamily?: string
+  fullName?: string
+  postScriptName?: string
+  [key: string]: unknown
+}
+
+function detectType(bytes: Uint8Array): 'ttf' | 'otf' | 'woff' {
+  const tag = String.fromCharCode(...bytes.subarray(0, 4))
+  if (tag === 'OTTO') return 'otf'
+  if (tag === 'wOFF') return 'woff'
+  return 'ttf'
+}
+
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer
+}
+
+function cloneContours(contours: TTF.Contour[] | undefined): TTF.Contour[] {
+  return (contours ?? []).map(c => c.map(p => ({ x: p.x, y: p.y, onCurve: Boolean(p.onCurve) })))
+}
+
+function sanitizePS(family: string, style: string): string {
+  const fam = family.replace(/[^A-Za-z0-9]/g, '') || 'Xingzhu'
+  const st = style.replace(/[^A-Za-z0-9]/g, '') || 'Regular'
+  return `${fam}-${st}`
+}
+
+function baseFamilyOf(name: FontName): string {
+  return name.fontFamily || 'Font'
+}
+
+function transformContours(contours: TTF.Contour[], scale: number, dx: number, dy: number): TTF.Contour[] {
+  return contours.map(c => c.map(p => ({
+    x: Math.round(p.x * scale + dx),
+    y: Math.round(p.y * scale + dy),
+    onCurve: Boolean(p.onCurve),
+  })))
+}
+
+export function buildFont(options: BuildOptions): BuildResult {
+  const mode = options.mode ?? 'parts'
+  const layout: LayoutOptions = { ...DEFAULT_LAYOUT, ...options.layout }
+  const baseBytes = options.base instanceof Uint8Array ? options.base : new Uint8Array(options.base)
+  const type = options.baseType ?? detectType(baseBytes)
+
+  const targetChars = options.chars?.length
+    ? options.chars.filter(ch => [...ch].length === 1)
+    : Object.keys(options.scheme.chars)
+
+  let subsetUnicodes: number[] | undefined
+  if (options.subset) {
+    const set = new Set<number>()
+    for (let cp = 0x20; cp < 0x7F; cp++) set.add(cp)
+    for (const ch of targetChars) {
+      const info = options.scheme.chars[ch]
+      if (!info) continue
+      set.add(ch.codePointAt(0)!)
+      const plan = planAnnotation(info, mode)
+      for (const tok of [...plan.primary, ...plan.fallback]) {
+        const cp = tok.codePointAt(0)
+        if (cp !== undefined && [...tok].length === 1) set.add(cp)
+      }
+    }
+    subsetUnicodes = [...set]
+  }
+
+  const font = createFont(toArrayBuffer(baseBytes), {
+    type,
+    hinting: false,
+    compound2simple: true,
+    subset: subsetUnicodes,
+  })
+  const ttf = font.get()
+  const upm = ((ttf.head as unknown as { unitsPerEm?: number; unitsPerE?: number }).unitsPerEm
+    ?? (ttf.head as unknown as { unitsPerE: number }).unitsPerE) || 1000
+
+  const byUnicode = new Map<number, TTF.Glyph>()
+  for (const glyph of ttf.glyf) {
+    for (const cp of glyph.unicode ?? []) byUnicode.set(cp, glyph)
+  }
+
+  // Snapshot original outlines before mutating any glyph: annotation tokens are
+  // characters from the same font and must not pick up annotations recursively.
+  const snapshots = new Map<number, GlyphSnapshot>()
+  const snap = (cp: number): void => {
+    if (snapshots.has(cp)) return
+    const glyph = byUnicode.get(cp)
+    if (glyph) snapshots.set(cp, { contours: cloneContours(glyph.contours), advanceWidth: glyph.advanceWidth })
+  }
+
+  const plans = new Map<string, ReturnType<typeof planAnnotation>>()
+  for (const ch of targetChars) {
+    const info = options.scheme.chars[ch]
+    if (!info) continue
+    const cp = ch.codePointAt(0)!
+    snap(cp)
+    const plan = planAnnotation(info, mode)
+    plans.set(ch, plan)
+    for (const tok of [...plan.primary, ...plan.fallback]) {
+      if ([...tok].length === 1) snap(tok.codePointAt(0)!)
+    }
+  }
+
+  const resolveTokens = (ch: string): string[] => {
+    const plan = plans.get(ch)
+    if (!plan) return []
+    for (const list of [plan.primary, plan.fallback]) {
+      if (list.length && list.every(tok => [...tok].length === 1 && byUnicode.has(tok.codePointAt(0)!))) {
+        return list
+      }
+    }
+    return []
+  }
+
+  let annotated = 0
+  let skipped = 0
+  for (const ch of targetChars) {
+    if (!plans.has(ch)) continue
+    const cp = ch.codePointAt(0)!
+    const glyph = byUnicode.get(cp)
+    const source = snapshots.get(cp)
+    if (!glyph || !source) {
+      skipped++
+      continue
+    }
+    const tokens = resolveTokens(ch)
+    if (!tokens.length) {
+      skipped++
+      continue
+    }
+    const adv = source.advanceWidth
+    const s = layout.baseScale
+    const dx = (adv - adv * s) / 2
+    let contours = transformContours(source.contours, s, dx, layout.baseShift * upm)
+
+    const annScale = tokens.length > 2 ? layout.annScale * 2 / tokens.length : layout.annScale
+    const gaps = layout.gap * upm
+    const widths = tokens.map(tok => (snapshots.get(tok.codePointAt(0)!)?.advanceWidth ?? upm) * annScale)
+    const total = widths.reduce((a, b) => a + b, 0) + gaps * (tokens.length - 1)
+    let x = (adv - total) / 2
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i]!
+      const snapTok = snapshots.get(tok.codePointAt(0)!)!
+      contours = contours.concat(transformContours(snapTok.contours, annScale, x, layout.annY * upm))
+      x += widths[i]! + gaps
+    }
+
+    const xs = contours.flat().map(p => p.x)
+    const ys = contours.flat().map(p => p.y)
+    glyph.contours = contours
+    glyph.xMin = Math.min(...xs)
+    glyph.xMax = Math.max(...xs)
+    glyph.yMin = Math.min(...ys)
+    glyph.yMax = Math.max(...ys)
+    glyph.leftSideBearing = glyph.xMin
+    annotated++
+  }
+
+  const name = ttf.name as unknown as FontName
+  const family = options.family || `Xingzhu ${baseFamilyOf(name)}`
+  const style = options.style || 'Regular'
+  const fullName = style === 'Regular' ? family : `${family} ${style}`
+  name.fontFamily = family
+  name.fontSubFamily = style
+  name.fullName = fullName
+  name.postScriptName = sanitizePS(family, style)
+  name.uniqueSubFamily = `${family};xingzhu`
+
+  // fonteditor-core writes TTF bytes for both TTF and converted OTF input.
+  const output = font.write({ type: 'ttf', hinting: false }) as unknown
+  const bytes = output instanceof Uint8Array ? output : new Uint8Array(output as ArrayBuffer)
+  return { buffer: bytes, family, annotated, skipped, glyphCount: ttf.glyf.length }
+}

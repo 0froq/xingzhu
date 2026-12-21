@@ -1,0 +1,22 @@
+{
+  "name": "@xingzhu/core",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Annotation data adapters, schemes and layout defaults for Xingzhu",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./data/ixdata.json": "./data/ixdata.json",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "data"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,24 @@
+packages:
+  - packages/*
+
+catalogMode: prefer
+allowBuilds:
+  esbuild: true
+  simple-git-hooks: true
+  vue-demi: true
+
+catalogs:
+  prod:
+    '@fontsource-variable/geist': ^5.3.0
+    '@fontsource-variable/geist-mono': ^5.3.0
+    '@fontsource/instrument-serif': ^5.3.0
+    nuxt: ^4.6.1
+    vue: ^3.5.43
+  dev:
+    '@types/node': ^24.0.0
+    lint-staged: ^16.1.6
+    simple-git-hooks: ^2.14.0
+    tsdown: ^0.15.0
+    typescript: ~5.9.3
+    vite-plus: 1.11.0
+    vue-tsc: ^3.4.1

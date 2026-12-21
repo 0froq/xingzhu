@@ -1,0 +1,24 @@
+{
+  "name": "@xingzhu/compiler",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Compile annotated learning fonts from any base font in Node or the browser",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@xingzhu/core": "workspace:*",
+    "fonteditor-core": "^2.6.3"
+  }
+}

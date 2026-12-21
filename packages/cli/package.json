@@ -1,0 +1,28 @@
+{
+  "name": "xingzhu",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Build annotated CJK learning fonts from any base font",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "xingzhu": "./bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@xingzhu/compiler": "workspace:*",
+    "@xingzhu/core": "workspace:*"
+  }
+}
