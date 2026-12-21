@@ -1,4 +1,4 @@
-# Xingzhu
+# 形注 Xingzhu
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@froq/xingzhu"><img src="https://badgen.net/npm/v/@froq/xingzhu?color=333333&labelColor=cccccc" alt="npm"></a>
@@ -6,25 +6,25 @@
   <a href="LICENSE"><img src="https://badgen.net/badge/license/MIT/333333?labelColor=cccccc" alt="License"></a>
 </p>
 
-Xingzhu draws Chinese component annotations directly into CJK font glyphs.
-Text stays plain Unicode, so copy, search and selection are unchanged.
-Rime candidate windows show the annotations by changing one `font_face`.
+形注把中文形码标注直接画进中日韩字体字形里。
+文本保持纯 Unicode，复制、搜索和选中都不变。
+Rime 候选窗只要换一个 `font_face` 就能显示标注。
 
-## Preview
+## 预览
 
-Live studio: [xingzhu.sayhola.workers.dev](https://xingzhu.sayhola.workers.dev)
+在线工作台：[xingzhu.sayhola.workers.dev](https://xingzhu.sayhola.workers.dev)
 
-## What it is
+## 是什么
 
-Xingzhu turns a base TTF or OTF font into a renamed annotated font family.
-Every annotated character carries its first and last components or auxiliary code letters above the glyph.
-It ships with the 8409-character 小鹤查形 dataset and also accepts custom `字=码` maps.
-Two layouts are available.
-`inside` scales the base glyph down and keeps font metrics unchanged.
-`above` keeps the base glyph at 100% and raises the ascender so the annotation sits above the em box.
-The browser studio runs the full compiler locally, so font files never leave the machine.
+形注把基底 TTF 或 OTF 字体转换成重命名后的标注字体系列。
+每个标注字在字形上方带有首末字根或辅助码字母。
+内置小鹤查形 8409 字数据，也支持自定义 `字=码` 码表。
+提供两种排布。
+`inside` 缩小基底字形，字体度量不变。
+`above` 保持基底字形 100%，抬高 ascender，让标注落在 em box 上方。
+浏览器工作台在本地运行完整编译器，字体文件不会离开本机。
 
-## Install
+## 安装
 
 ```sh
 npx @froq/xingzhu build \
@@ -34,13 +34,13 @@ npx @froq/xingzhu build \
   --family "Xingzhu WenKai" --subset
 ```
 
-| Package | Role |
+| 包 | 用途 |
 | --- | --- |
-| [`@froq/xingzhu`](https://www.npmjs.com/package/@froq/xingzhu) | CLI and library entry |
-| [`@froq/xingzhu-compiler`](https://www.npmjs.com/package/@froq/xingzhu-compiler) | Font compiler for Node and the browser |
-| [`@froq/xingzhu-core`](https://www.npmjs.com/package/@froq/xingzhu-core) | Schemes, component data and layout presets |
+| [`@froq/xingzhu`](https://www.npmjs.com/package/@froq/xingzhu) | 命令行和库入口 |
+| [`@froq/xingzhu-compiler`](https://www.npmjs.com/package/@froq/xingzhu-compiler) | Node 和浏览器通用的字体编译器 |
+| [`@froq/xingzhu-core`](https://www.npmjs.com/package/@froq/xingzhu-core) | 方案、字根数据和排布预设 |
 
-Custom maps and combined annotations:
+自定义码表和组合标注：
 
 ```sh
 npx @froq/xingzhu build --base <font.ttf> --out out.ttf \
@@ -50,9 +50,9 @@ npx @froq/xingzhu build --base <font.ttf> --out out.ttf \
   --scheme he --mode both
 ```
 
-See [CLI options](packages/cli/README.md) for every flag.
+完整参数见 [CLI 选项](packages/cli/README.md)。
 
-## Develop
+## 开发
 
 ```sh
 pnpm install
@@ -61,42 +61,42 @@ pnpm build
 pnpm dev
 ```
 
-Other commands:
+其他命令：
 
 ```sh
-pnpm generate    # static site build
+pnpm generate    # 构建静态站点
 pnpm typecheck
-pnpm deploy      # Cloudflare Workers via Void
+pnpm deploy      # 通过 Void 部署到 Cloudflare Workers
 ```
 
-The site is static and compiles fonts in the browser.
-Deployment uses `void.config.ts` and `void.lock.json`.
-Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for a new environment.
+站点是静态页面，在浏览器里编译字体。
+部署使用 `void.config.ts` 和 `void.lock.json`。
+新环境需要设置 `CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。
 
-## Contributing
+## 参与
 
-Issues and pull requests are welcome at [github.com/0froq/xingzhu](https://github.com/0froq/xingzhu).
+欢迎在 [github.com/0froq/xingzhu](https://github.com/0froq/xingzhu) 提 issue 和 pull request。
 
-## Contact
+## 联系
 
-Email: [sayhola@froq.me](mailto:sayhola@froq.me)
-GitHub: [@0froq](https://github.com/0froq)
+邮箱：[sayhola@froq.me](mailto:sayhola@froq.me)
+GitHub：[@0froq](https://github.com/0froq)
 
-## Acknowledgements
+## 致谢
 
-- [Furifont](https://github.com/antfu/furifont). The glyph annotation approach and monorepo layout.
-- [LXGW WenKai](https://github.com/lxgw/LxgwWenKai). The built-in demo base font.
-- [小鹤音形查形](https://www.flypy.cc/ix). The official 8409-character component dataset.
+- [Furifont](https://github.com/antfu/furifont)。字形标注思路和 monorepo 结构。
+- [霞鹜文楷](https://github.com/lxgw/LxgwWenKai)。内置演示基底字体。
+- [小鹤音形查形](https://www.flypy.cc/ix)。官方 8409 字字根数据。
 
-## Star History
+## Star 历史
 
 [![Star History Chart](https://api.star-history.com/chart?repos=0froq/xingzhu&type=date&legend=bottom-right)](https://www.star-history.com/?repos=0froq%2Fxingzhu&type=date&legend=bottom-right)
 
-## License
+## 许可
 
-MIT. See [LICENSE](LICENSE).
+MIT。见 [LICENSE](LICENSE)。
 
-These parts keep their own licenses:
+以下部分保留各自的许可：
 
-- Font data derived from LXGW WenKai, including `packages/app/public/*.ttf`, is SIL OFL 1.1. See [OFL.txt](OFL.txt). Keep the copyright notice and do not sell the font by itself.
-- The 小鹤查形 dataset in `packages/core/data/ixdata.json` and the compiled copy in `@froq/xingzhu-core` is used for study only. Confirm 小鹤 terms before bulk redistribution.
+- 基于霞鹜文楷的字体数据，包括 `packages/app/public/*.ttf`，采用 SIL OFL 1.1。见 [OFL.txt](OFL.txt)。保留版权声明，不要单独出售字体。
+- `packages/core/data/ixdata.json` 里的小鹤查形数据以及 `@froq/xingzhu-core` 里的编译副本仅供学习使用。批量再分发前请先确认小鹤条款。

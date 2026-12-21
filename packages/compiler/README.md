@@ -1,8 +1,8 @@
 # @froq/xingzhu-compiler
 
-Compile annotated learning fonts from a base font in Node or the browser.
+在 Node 或浏览器里从基底字体编译带标注的学习字体。
 
-## Use
+## 用法
 
 ```js
 import { buildFont } from '@froq/xingzhu-compiler'
@@ -21,21 +21,19 @@ const result = buildFont({
 console.log(result.annotated, result.glyphCount, result.buffer.byteLength)
 ```
 
-Pass a `Uint8Array` to run the same build in a browser.
+传入 `Uint8Array` 就能在浏览器里运行同样的构建。
 
-## Options
+## 选项
 
-| Option | Meaning |
+| 选项 | 含义 |
 | --- | --- |
-| `base` | Base font bytes, TTF or OTF |
-| `scheme` | A `Scheme` from `@froq/xingzhu-core` |
-| `mode` | `parts`, `code` or `both` |
-| `family`, `style` | Output font names |
-| `subset` | Keep only annotated characters, annotation tokens and ASCII |
-| `layout` | `baseScale`, `baseShift`, `annScale`, `annY`, `gap` and `placement` |
+| `base` | 基底字体字节，TTF 或 OTF |
+| `scheme` | 来自 `@froq/xingzhu-core` 的 `Scheme` |
+| `mode` | `parts`、`code` 或 `both` |
+| `family`、`style` | 输出字体名称 |
+| `subset` | 只保留标注字、注记字根和 ASCII |
+| `layout` | `baseScale`、`baseShift`、`annScale`、`annY`、`gap` 和 `placement` |
 
-## License
+## 许可
 
-MIT. See [LICENSE](LICENSE).
-
-Generated fonts inherit their base font's license.
+MIT。见 [LICENSE](LICENSE)。

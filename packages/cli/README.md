@@ -1,8 +1,8 @@
 # @froq/xingzhu
 
-Build annotated CJK learning fonts from the command line.
+在命令行里生成带形码标注的中文字体。
 
-## Usage
+## 用法
 
 ```sh
 npx @froq/xingzhu build \
@@ -12,31 +12,28 @@ npx @froq/xingzhu build \
   --family "Xingzhu WenKai" --subset
 ```
 
-Run `npx @froq/xingzhu help` for the full command summary.
+运行 `npx @froq/xingzhu help` 查看完整命令摘要。
 
-## Options
+## 选项
 
-| Option | Meaning |
+| 选项 | 含义 |
 | --- | --- |
-| `--base <font.ttf>` | Base font, TTF or OTF |
-| `--out <out.ttf>` | Output font path |
-| `--scheme he\|aux` | `he` uses the built-in 8409-character 小鹤查形 data, `aux` reads a `char=code` map |
-| `--aux-file <file>` | Map file for the `aux` scheme |
-| `--mode parts\|code\|both` | Draw first and last components, auxiliary code letters or both |
-| `--family <name>` | Output family name, defaults to `Xingzhu <BaseFamily>` |
-| `--style <name>` | Output style name, defaults to `Regular` |
-| `--chars <chars>` | Annotate only these characters, for debugging |
-| `--subset` | Keep only annotated characters, annotation tokens and ASCII |
-| `--placement inside\|above` | `inside` scales the base glyph down inside the em box, `above` keeps it at 100% and raises the ascender |
-| `--base-scale`, `--base-shift`, `--ann-scale`, `--ann-y`, `--gap` | Layout overrides, defaults follow the `--placement` preset |
+| `--base <font.ttf>` | 基底字体，TTF 或 OTF |
+| `--out <out.ttf>` | 输出字体路径 |
+| `--scheme he\|aux` | `he` 使用内置小鹤查形 8409 字数据，`aux` 读取 `char=code` 码表 |
+| `--aux-file <file>` | `aux` 方案的码表文件 |
+| `--mode parts\|code\|both` | 画首末字根、辅助码字母或两者 |
+| `--family <name>` | 输出字体家族名，默认 `Xingzhu <BaseFamily>` |
+| `--style <name>` | 输出样式名，默认 `Regular` |
+| `--chars <chars>` | 只标注这些字，便于调试 |
+| `--subset` | 只保留标注字、注记字根和 ASCII |
+| `--placement inside\|above` | `inside` 在 em box 内缩小基底字形，`above` 保持 100% 并抬高 ascender |
+| `--base-scale`、`--base-shift`、`--ann-scale`、`--ann-y`、`--gap` | 排布覆盖值，默认跟随 `--placement` 预设 |
 
-## Library
+## 库
 
-The same package also exports `buildFont` from `@froq/xingzhu-compiler` and the scheme helpers from `@froq/xingzhu-core`.
+同一个包也导出 `@froq/xingzhu-compiler` 的 `buildFont` 和 `@froq/xingzhu-core` 的方案辅助函数。
 
-## License
+## 许可
 
-MIT. See [LICENSE](LICENSE).
-
-Generated fonts inherit their base font's license.
-The built-in 小鹤查形 dataset is used for study only.
+MIT。见 [LICENSE](LICENSE)。

@@ -1,8 +1,8 @@
 # @froq/xingzhu-core
 
-Annotation schemes, component data and layout presets for Xingzhu.
+形注的标注方案、字根数据和排布预设。
 
-## Use
+## 用法
 
 ```js
 import { ABOVE_LAYOUT, DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme, planAnnotation } from '@froq/xingzhu-core'
@@ -12,19 +12,19 @@ const custom = parseAuxScheme('你=rx\n好=ao')
 const plan = planAnnotation(scheme.chars['你'], 'parts')
 ```
 
-`loadHeScheme` returns the 8409-character 小鹤查形 dataset.
-`parseAuxScheme` reads any `char=code` map.
-`planAnnotation` selects the tokens for `parts`, `code` or `both` mode.
+`loadHeScheme` 返回小鹤查形 8409 字数据。
+`parseAuxScheme` 读取任意 `char=code` 码表。
+`planAnnotation` 按 `parts`、`code` 或 `both` 模式挑选注记 token。
 
-## Layout presets
+## 排布预设
 
-| Preset | Base glyph | Metrics |
+| 预设 | 基底字形 | 度量 |
 | --- | --- | --- |
-| `DEFAULT_LAYOUT` | 70% inside the em box | Unchanged |
-| `ABOVE_LAYOUT` | 100% | `hhea.ascent` and `usWinAscent` raised for the annotation |
+| `DEFAULT_LAYOUT` | 缩到 em box 内的 70% | 不变 |
+| `ABOVE_LAYOUT` | 100% | 抬高 `hhea.ascent` 和 `usWinAscent` 以容纳注记 |
 
-## License
+## 许可
 
-MIT. See [LICENSE](LICENSE).
+MIT。见 [LICENSE](LICENSE)。
 
-The bundled 小鹤查形 dataset is used for study only.
+内置的小鹤查形数据仅供学习使用。
