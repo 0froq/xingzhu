@@ -366,7 +366,7 @@ onBeforeUnmount(() => {
 
     <section class="hero">
       <div>
-        <h1>给字<em>形</em><br>加<em>注</em>。</h1>
+        <h1>给字<em>形</em><br><span class="hero-indent">加<em>注</em>。</span></h1>
       </div>
       <p class="hero-copy">
         形注把形码直接画进字体里：候选字上方自己带着<strong>首末字根</strong>或<strong>辅助码</strong>。
@@ -560,10 +560,7 @@ onBeforeUnmount(() => {
         <p>生成器同样提供 CLI，适合放进脚本或批量构建。</p>
       </div>
       <div style="grid-column: span 2">
-        <pre class="terminal">pnpm install
-pnpm build
-
-node packages/cli/bin.mjs build \
+        <pre class="terminal">npx @froq/xingzhu build \
   --base ~/Library/Fonts/LXGWWenKai-Regular.ttf \
   --scheme he --mode parts --placement above \
   --out dist/XingzhuWenKai-Regular.ttf \

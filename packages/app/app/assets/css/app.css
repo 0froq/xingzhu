@@ -104,6 +104,10 @@ body {
   font-style: normal;
 }
 
+.hero-indent {
+  margin-left: calc(1em + 0.01em);
+}
+
 .hero-copy {
   margin: 0 0 4px;
   color: var(--ui-muted);
