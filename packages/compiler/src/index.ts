@@ -1,6 +1,6 @@
 import { createFont } from 'fonteditor-core'
 import type { TTF } from 'fonteditor-core'
-import { DEFAULT_LAYOUT, planAnnotation } from '@froq/xingzhu-core'
+import { ABOVE_LAYOUT, DEFAULT_LAYOUT, planAnnotation } from '@froq/xingzhu-core'
 import type { AnnotationMode, AnnotationPlacement, LayoutOptions, Scheme } from '@froq/xingzhu-core'
 
 export interface BuildOptions {
@@ -75,8 +75,11 @@ function transformContours(contours: TTF.Contour[], scale: number, dx: number, d
 
 export function buildFont(options: BuildOptions): BuildResult {
   const mode = options.mode ?? 'parts'
-  const layout: LayoutOptions = { ...DEFAULT_LAYOUT, ...options.layout }
-  const placement: AnnotationPlacement = layout.placement ?? 'inside'
+  const placement: AnnotationPlacement = options.layout?.placement ?? DEFAULT_LAYOUT.placement ?? 'inside'
+  const layout: LayoutOptions = {
+    ...(placement === 'above' ? ABOVE_LAYOUT : DEFAULT_LAYOUT),
+    ...options.layout,
+  }
   const baseBytes = options.base instanceof Uint8Array ? options.base : new Uint8Array(options.base)
   const type = options.baseType ?? detectType(baseBytes)
 
