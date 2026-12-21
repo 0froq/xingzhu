@@ -446,7 +446,10 @@ onBeforeUnmount(() => {
               @click="resetSlider('annY')"
             >重置</button>
           </div>
-          <Checkbox v-model="subset" label="只保留标注用字和 ASCII" :disabled="busy" />
+          <Checkbox v-model="subset" label="只保留标注字、注记字根和 ASCII" :disabled="busy" />
+          <p class="studio-note">
+            勾选后会移除其余字形，文件更小。未标注的字会显示为空，配置字体时把基础字体设为后备字体即可正常显示。
+          </p>
         </div>
 
         <div class="actions">
@@ -528,7 +531,6 @@ onBeforeUnmount(() => {
 
         <div v-if="result" class="preview-head">
           <Badge>{{ result.annotated }} chars</Badge>
-          <span class="preview-name">已加载到当前页面，可直接复制到 Squirrel 的 font_face</span>
         </div>
       </div>
     </section>
