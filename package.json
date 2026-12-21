@@ -15,13 +15,17 @@
     "dev": "pnpm build && pnpm -F @xingzhu/app run dev",
     "generate": "pnpm build && pnpm -F @xingzhu/app run generate",
     "typecheck": "pnpm -F @froq/xingzhu-core -F @froq/xingzhu-compiler -F @froq/xingzhu -F @xingzhu/app run typecheck",
+    "test": "pnpm build && vitest run",
+    "release": "bumpp",
     "data:fetch": "node scripts/fetch-ixdata.mjs",
     "deploy": "void deploy --platform cloudflare"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "bumpp": "catalog:dev",
     "tsdown": "^0.15.0",
     "typescript": "~5.9.3",
+    "vitest": "catalog:dev",
     "void": "^1.13.0"
   }
 }
