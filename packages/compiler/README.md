@@ -6,7 +6,7 @@
 
 ```js
 import { buildFont } from '@froq/xingzhu-compiler'
-import { loadHeScheme } from '@froq/xingzhu-core'
+import { loadHeScheme } from '@froq/xingzhu-core/he'
 import { readFileSync } from 'node:fs'
 
 const result = buildFont({

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Alert, Badge, Button, Checkbox, FileUpload, Select, Slider, TextInput } from '@froq/ui'
-import { ABOVE_LAYOUT, DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@froq/xingzhu-core'
+import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme } from '@froq/xingzhu-core'
 import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
 
 interface BuiltFont {
@@ -255,6 +255,7 @@ async function generate(auto = false) {
 
   let schemeData: Scheme
   if (scheme.value === 'he') {
+    const { loadHeScheme } = await import('@froq/xingzhu-core/he')
     schemeData = loadHeScheme()
   } else {
     if (!auxText.value.trim()) {

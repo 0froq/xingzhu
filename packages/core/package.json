@@ -26,6 +26,10 @@
   "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
+    "./he": {
+      "types": "./dist/he.d.ts",
+      "import": "./dist/he.js"
+    },
     "./data/ixdata.json": "./data/ixdata.json",
     "./package.json": "./package.json"
   },

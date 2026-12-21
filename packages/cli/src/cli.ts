@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildFont } from '@froq/xingzhu-compiler'
-import { ABOVE_LAYOUT, DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme } from '@froq/xingzhu-core'
+import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme } from '@froq/xingzhu-core'
+import { loadHeScheme } from '@froq/xingzhu-core/he'
 import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
 
 const HELP = `Usage: xingzhu build --base <font.ttf> --out <out.ttf> [options]

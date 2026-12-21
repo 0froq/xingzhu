@@ -5,7 +5,8 @@
 ## 用法
 
 ```js
-import { ABOVE_LAYOUT, DEFAULT_LAYOUT, loadHeScheme, parseAuxScheme, planAnnotation } from '@froq/xingzhu-core'
+import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme, planAnnotation } from '@froq/xingzhu-core'
+import { loadHeScheme } from '@froq/xingzhu-core/he'
 
 const scheme = loadHeScheme()
 const custom = parseAuxScheme('你=rx\n好=ao')
