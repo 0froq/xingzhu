@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Badge, Button, Checkbox, FileUpload, Select, Slider, TextInput } from '@froq/ui'
+import { Alert, Badge, Button, Checkbox, FileUpload, ScrollSelect, Select, Slider, TextInput } from '@froq/ui'
 import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme } from '@froq/xingzhu-core'
 import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
 
@@ -77,6 +77,24 @@ const modeOptions = computed(() => [
 
 const otherLocale = computed(() => locale.value === 'zh' ? 'en' : 'zh')
 const canonicalPath = computed(() => localePath('/'))
+
+const localeOptions = [
+  { value: 'zh', label: '中文' },
+  { value: 'en', label: 'English' },
+]
+const localePending = ref(false)
+const selectedLocale = computed({
+  get: () => locale.value,
+  set: async (code: string) => {
+    if (code === locale.value) return
+    localePending.value = true
+    try {
+      await navigateTo(switchLocalePath(code as 'zh' | 'en'))
+    } finally {
+      localePending.value = false
+    }
+  },
+})
 
 useHead(() => ({
   htmlAttrs: { lang: locale.value === 'zh' ? 'zh-CN' : 'en' },
@@ -426,7 +444,14 @@ onBeforeUnmount(() => {
         <a href="https://github.com/0froq/xingzhu" target="_blank" rel="noopener">{{ $t('nav.github') }}</a>
         <a href="https://www.flypy.cc/" target="_blank" rel="noopener">{{ $t('nav.flypy') }}</a>
         <a href="#how">{{ $t('nav.how') }}</a>
-        <NuxtLink class="locale-link" :to="switchLocalePath(otherLocale)">{{ $t('nav.switch') }}</NuxtLink>
+        <ScrollSelect
+          v-model="selectedLocale"
+          class="locale-select"
+          :label="$t('nav.language')"
+          hide-label
+          :options="localeOptions"
+          :pending="localePending"
+        />
       </nav>
     </header>
 

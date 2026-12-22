@@ -46,7 +46,7 @@ code {
 
 .topbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 24px;
   padding: 20px 0 16px;
@@ -80,9 +80,14 @@ code {
 
 .topnav {
   display: flex;
+  align-items: center;
   gap: 20px;
   font-size: 13px;
   letter-spacing: 0.02em;
+}
+
+.locale-select {
+  --scroll-select-max-width: 7rem;
 }
 
 .topnav a {
