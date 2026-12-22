@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { buildFont } from '../packages/compiler/dist/index.js'
+import { buildFont, toWoff2 } from '../packages/compiler/dist/index.js'
 import { loadHeScheme } from '../packages/core/dist/he.js'
 
 const root = resolve(import.meta.dirname, '..')
@@ -62,8 +62,11 @@ for (const source of sources) {
     })
     const out = resolve(outDir, `${source.id}-${suffix}.ttf`)
     writeFileSync(out, result.buffer)
+    const woff2 = await toWoff2(result.buffer)
+    const woff2Out = resolve(outDir, `${source.id}-${suffix}.woff2`)
+    writeFileSync(woff2Out, woff2)
     console.log(
-      `${source.name} ${mode}: annotated=${result.annotated} skipped=${result.skipped} glyphs=${result.glyphCount} bytes=${result.buffer.byteLength} -> ${out}`,
+      `${source.name} ${mode}: annotated=${result.annotated} skipped=${result.skipped} glyphs=${result.glyphCount} bytes=${result.buffer.byteLength} woff2=${woff2.byteLength} -> ${out}`,
     )
   }
 }
