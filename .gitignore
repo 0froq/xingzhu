@@ -6,6 +6,7 @@ dist
 packages/core/data/ixdata.json
 packages/app/public/ixdata.json
 .cache/
+release-fonts/
 .nuxt/
 .output/
 .data/
