@@ -1,3 +1,4 @@
+/// <reference path="./types/nuxt-i18n.d.ts" />
 import { realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
@@ -11,6 +12,19 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-21',
   devtools: { enabled: true },
   build: { transpile: ['@froq/ui'] },
+  modules: ['@nuxtjs/i18n'],
+  i18n: {
+    defaultLocale: 'zh',
+    strategy: 'prefix_except_default',
+    langDir: 'locales',
+    baseUrl: 'https://xingzhu.froq.me',
+    detectBrowserLanguage: false,
+    compilation: { strictMessage: false },
+    locales: [
+      { code: 'zh', language: 'zh-CN', name: '中文', file: 'zh.json' },
+      { code: 'en', language: 'en', name: 'English', file: 'en.json' },
+    ],
+  },
   alias: {
     '@froq/ui/core': fileURLToPath(new URL('./vendor/ui/src/core/index.ts', import.meta.url)),
     '@froq/ui/vue': fileURLToPath(new URL('./vendor/ui/src/vue/index.ts', import.meta.url)),
@@ -29,30 +43,21 @@ export default defineNuxtConfig({
   ],
   app: {
     head: {
-      htmlAttrs: { lang: 'zh-CN' },
-      title: '形注 Xingzhu',
       meta: [
-        { name: 'description', content: '把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。' },
         { name: 'color-scheme', content: 'light dark' },
         { name: 'theme-color', content: '#f4f2ec', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#111113', media: '(prefers-color-scheme: dark)' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:url', content: 'https://xingzhu.froq.me/' },
-        { property: 'og:title', content: '形注 Xingzhu' },
-        { property: 'og:description', content: '把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。' },
         { property: 'og:image', content: 'https://xingzhu.froq.me/og.png' },
         { property: 'og:image:width', content: '1280' },
         { property: 'og:image:height', content: '640' },
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: '形注 Xingzhu' },
-        { name: 'twitter:description', content: '把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。' },
         { name: 'twitter:image', content: 'https://xingzhu.froq.me/og.png' },
       ],
       link: [
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/manifest.webmanifest' },
-        { rel: 'canonical', href: 'https://xingzhu.froq.me/' },
       ],
     },
   },

@@ -8,6 +8,10 @@
 # 形注 Xingzhu
 
 <p align="center">
+  <a href="README.md">中文</a> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://www.npmjs.com/package/@froq/xingzhu"><img src="https://badgen.net/npm/v/@froq/xingzhu?color=333333&labelColor=cccccc" alt="npm"></a>
   <a href="https://github.com/0froq/xingzhu/stargazers"><img src="https://badgen.net/github/stars/0froq/xingzhu?color=333333&labelColor=cccccc&icon=star" alt="Stars"></a>
   <a href="LICENSE"><img src="https://badgen.net/badge/license/MIT/333333?labelColor=cccccc" alt="License"></a>
@@ -57,9 +61,11 @@ npx @froq/xingzhu build \
 ```sh
 npx @froq/xingzhu build --base <font.ttf> --out out.ttf \
   --scheme aux --aux-file map.txt --mode code --family "Xingzhu Custom"
+```
 
 `map.txt` 的值可以是任意要显示的内容，例如 `你=rx` 或 `你=亻 小`。
 
+```sh
 npx @froq/xingzhu build --base <font.ttf> --out out.ttf \
   --scheme he --data ixdata.json --mode both
 ```
@@ -113,4 +119,5 @@ MIT。见 [LICENSE](LICENSE)。
 以下部分保留各自的许可：
 
 - 基于霞鹜文楷的字体数据，包括 `packages/app/public/*.ttf`，采用 SIL OFL 1.1。见 [OFL.txt](OFL.txt)。保留版权声明，不要单独出售字体。
-- `packages/core/data/ixdata.json` 里的小鹤查形数据以及 `@froq/xingzhu-core` 里的编译副本仅供学习使用。批量再分发前请先确认小鹤条款。
+- `packages/core/data/ixdata.json` 与站点 `packages/app/public/ixdata.json` 里的小鹤查形数据仅供学习使用。批量再分发前请先确认小鹤条款。
+- GitHub Release 里基于霞鹜新致宋、霞鹜新晰黑生成的预置字体遵循 IPA Font License 1.0，分发时请保留对应的许可文件。

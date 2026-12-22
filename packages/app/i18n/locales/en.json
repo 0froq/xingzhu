@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "title": "Xingzhu · Annotated CJK fonts",
+    "description": "Draw input codes and first/last components into CJK glyphs to build learning fonts from any CJK typeface."
+  },
+  "brand": "Xingzhu",
+  "nav": {
+    "github": "GitHub",
+    "flypy": "Flypy",
+    "how": "How it works",
+    "switch": "中文"
+  },
+  "hero": {
+    "title": "Annotate<br>the <em>glyph</em>.",
+    "copy": "Xingzhu draws input codes directly into font glyphs. Each candidate carries its <strong>first and last components</strong> or <strong>auxiliary code</strong> above the glyph. Text stays plain Unicode, so copy, search, and selection are unchanged, and Rime candidate windows show annotations by changing one <code>font_face</code>."
+  },
+  "studio": {
+    "aria": "Font generator",
+    "fontSection": "Font and scheme",
+    "base": {
+      "label": "Base font",
+      "choose": "Choose a font file",
+      "hint": "TTF or OTF, processed locally",
+      "clear": "Remove base font"
+    },
+    "scheme": {
+      "label": "Annotation scheme",
+      "he": "小鹤查形 (built-in 8409 chars)",
+      "aux": "Custom map"
+    },
+    "mode": {
+      "label": "Annotation content",
+      "parts": "First and last components",
+      "code": "Auxiliary code",
+      "both": "Components and auxiliary code"
+    },
+    "aux": {
+      "label": "Map file",
+      "choose": "Choose a map file",
+      "hint": "One 字=码 per line, e.g. 你=rx",
+      "clear": "Remove map",
+      "count": "Loaded {count} characters."
+    },
+    "family": {
+      "label": "Font name",
+      "placeholder": "Defaults to Xingzhu <base font name>"
+    },
+    "layoutSection": "Annotation layout",
+    "placement": {
+      "label": "Position",
+      "inside": "Inside the glyph (scaled down, same line height)",
+      "above": "Above the glyph (full size, taller line height)"
+    },
+    "baseScale": "Base glyph scale",
+    "annScale": "Annotation scale",
+    "annY": "Annotation height",
+    "reset": "Reset",
+    "subset": {
+      "label": "Keep only annotated characters, component tokens, and ASCII",
+      "hint": "Removes all other glyphs to make the file smaller. Unannotated characters render blank, so use the base font as a fallback in your font configuration."
+    },
+    "downloadTtf": "Download TTF",
+    "downloadWoff2": "Download WOFF2",
+    "action": {
+      "busy": "Working…",
+      "again": "Regenerate",
+      "build": "Generate font"
+    },
+    "errorTitle": "Something went wrong",
+    "result": {
+      "summary": "Annotated {annotated} chars, skipped {skipped}, output {glyphCount} glyphs.",
+      "base": "Base font: {base}",
+      "builtin": "Built-in LXGW WenKai",
+      "idle": "Using built-in LXGW WenKai until you upload a font. Changes to options or preview text regenerate automatically."
+    },
+    "errors": {
+      "tooLarge": "The base font is larger than 80MB. Choose a smaller file.",
+      "unsupported": "Only .ttf and .otf font files are supported.",
+      "readFont": "Failed to read the font: {message}",
+      "readAux": "Failed to read the map: {message}",
+      "loadHe": "Failed to load 小鹤查形 data: {message}",
+      "auxNeeded": "Custom maps need a 字=码 text file.",
+      "auxEmpty": "No valid 字=码 lines were found in the map.",
+      "loadBase": "Failed to load built-in LXGW WenKai: {message}",
+      "build": "Build failed: {message}"
+    }
+  },
+  "preview": {
+    "busy": "Generating font…",
+    "label": "Candidate preview",
+    "meta": "{family} · 20pt / 44pt",
+    "sample": "Preview text",
+    "live": "Live preview",
+    "placeholder": "Type a few words separated by spaces",
+    "compareLabel": "Same size comparison",
+    "compareMeta": "{size}px each · base scale {scale}%",
+    "baseTag": "Base",
+    "annTag": "Xingzhu",
+    "aboveNote": "Both lines use the same font-size. Xingzhu keeps the original glyph at 100% and draws the annotation above the em box, raising the top of the line to about 1.55em.",
+    "insideNote": "Both lines use the same font-size. Xingzhu draws the original glyph at {scale}% and uses the freed space above for the annotation."
+  },
+  "how": {
+    "plain": {
+      "title": "Plain text preserved",
+      "body": "Annotations are drawn into alternate glyph outlines while the Unicode string stays unchanged. Copying still gives 「你好」, and search, selection, and Rime dictionaries are unaffected."
+    },
+    "glyph": {
+      "title": "Glyphs only",
+      "body": "A new family is generated from a copy of the base font, keeping the original cmap and glyph widths. Annotations can sit inside the em box, or above it with the ascender raised."
+    },
+    "scheme": {
+      "title": "Flexible schemes",
+      "body": "Includes the official 小鹤查形 dataset (8409 chars) and accepts any <code>字=码</code> map. Choose components, auxiliary codes, or both."
+    },
+    "rime": {
+      "title": "Use with Rime",
+      "body": "Download and install the font, then set <code>font_face</code> in your Rime frontend config to the font name, with the base font as fallback, for example <code>Xingzhu WenKai, LXGW WenKai</code>."
+    }
+  },
+  "cli": {
+    "title": "Command line",
+    "body": "The same generator is available as a CLI for scripts and batch builds."
+  },
+  "footer": {
+    "line1": "Xingzhu · maintained by <a href=\"https://github.com/0froq\" target=\"_blank\" rel=\"noopener\">froQ</a> · <a href=\"https://github.com/0froq/xingzhu/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT</a> license",
+    "line2": "Built-in LXGW WenKai and generated Xingzhu fonts are licensed under SIL OFL 1.1 · <a href=\"https://www.flypy.cc/ix\" target=\"_blank\" rel=\"noopener\">小鹤查形</a> data is for study only · Annotation idea inspired by <a href=\"https://github.com/antfu/furifont\" target=\"_blank\" rel=\"noopener\">Furifont</a>"
+  }
+}

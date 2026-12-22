@@ -3,6 +3,10 @@ import { Alert, Badge, Button, Checkbox, FileUpload, Select, Slider, TextInput }
 import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme } from '@froq/xingzhu-core'
 import type { AnnotationMode, AnnotationPlacement, Scheme } from '@froq/xingzhu-core'
 
+const { t, locale } = useI18n()
+const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
+
 interface BuiltFont {
   url: string
   fileName: string
@@ -55,21 +59,43 @@ const result = ref<BuiltFont | null>(null)
 let autoTimer: ReturnType<typeof setTimeout> | undefined
 let rebuildQueued = false
 
-const schemeOptions = [
-  { value: 'he', label: '小鹤查形（内置 8409 字）' },
-  { value: 'aux', label: '自定义码表' },
-]
+const schemeOptions = computed(() => [
+  { value: 'he', label: t('studio.scheme.he') },
+  { value: 'aux', label: t('studio.scheme.aux') },
+])
 
-const placementOptions = [
-  { value: 'inside', label: '字形内（缩小原字，行高不变）' },
-  { value: 'above', label: '字形上方（原字不缩小，行高变高）' },
-]
+const placementOptions = computed(() => [
+  { value: 'inside', label: t('studio.placement.inside') },
+  { value: 'above', label: t('studio.placement.above') },
+])
 
-const modeOptions = [
-  { value: 'parts', label: '首末字根' },
-  { value: 'code', label: '辅助码' },
-  { value: 'both', label: '首末字根和辅助码' },
-]
+const modeOptions = computed(() => [
+  { value: 'parts', label: t('studio.mode.parts') },
+  { value: 'code', label: t('studio.mode.code') },
+  { value: 'both', label: t('studio.mode.both') },
+])
+
+const otherLocale = computed(() => locale.value === 'zh' ? 'en' : 'zh')
+const canonicalPath = computed(() => localePath('/'))
+
+useHead(() => ({
+  htmlAttrs: { lang: locale.value === 'zh' ? 'zh-CN' : 'en' },
+  title: t('meta.title'),
+  meta: [
+    { name: 'description', content: t('meta.description') },
+    { property: 'og:url', content: `https://xingzhu.froq.me${canonicalPath.value}` },
+    { property: 'og:title', content: t('meta.title') },
+    { property: 'og:description', content: t('meta.description') },
+    { property: 'og:locale', content: locale.value === 'zh' ? 'zh_CN' : 'en_US' },
+    { name: 'twitter:title', content: t('meta.title') },
+    { name: 'twitter:description', content: t('meta.description') },
+  ],
+  link: [
+    { rel: 'canonical', href: `https://xingzhu.froq.me${canonicalPath.value}` },
+    { rel: 'alternate', hreflang: 'zh-CN', href: 'https://xingzhu.froq.me/' },
+    { rel: 'alternate', hreflang: 'en', href: 'https://xingzhu.froq.me/en' },
+  ],
+}))
 
 const words = computed(() => sampleText.value.trim().split(/\s+/).filter(Boolean).slice(0, 8))
 const bigText = computed(() => sampleText.value.trim() || '你好 事实 鹤形')
@@ -213,13 +239,13 @@ async function onBaseChange(files: File[]) {
     return
   }
   if (baseFile.value.size > 80 * 1024 * 1024) {
-    error.value = '基底字体超过 80MB，请换一个更小的字体文件。'
+    error.value = t('studio.errors.tooLarge')
     baseFile.value = null
     return
   }
   const name = baseFile.value.name.toLowerCase()
   if (!name.endsWith('.ttf') && !name.endsWith('.otf')) {
-    error.value = '目前支持 .ttf 和 .otf 字体文件。'
+    error.value = t('studio.errors.unsupported')
     baseFile.value = null
     return
   }
@@ -229,7 +255,7 @@ async function onBaseChange(files: File[]) {
     await registerBasePreview(baseBytes.value)
     scheduleAuto(0)
   } catch (err) {
-    error.value = `读取字体失败：${errorMessage(err)}`
+    error.value = t('studio.errors.readFont', { message: errorMessage(err) })
   }
 }
 
@@ -246,7 +272,7 @@ async function onAuxChange(files: File[]) {
     auxCount.value = Object.keys(parseAuxScheme(text).chars).length
     scheduleAuto(0)
   } catch (err) {
-    error.value = `读取码表失败：${errorMessage(err)}`
+    error.value = t('studio.errors.readAux', { message: errorMessage(err) })
   }
 }
 
@@ -277,17 +303,17 @@ async function generate(auto = false) {
       const { loadHeScheme } = await import('@froq/xingzhu-core/he')
       schemeData = loadHeScheme(await loadHeData())
     } catch (err) {
-      error.value = `加载小鹤查形数据失败：${errorMessage(err)}`
+      error.value = t('studio.errors.loadHe', { message: errorMessage(err) })
       return
     }
   } else {
     if (!auxText.value.trim()) {
-      error.value = '自定义码表需要一个 字=码 的文本文件。'
+      error.value = t('studio.errors.auxNeeded')
       return
     }
     schemeData = parseAuxScheme(auxText.value)
     if (!Object.keys(schemeData.chars).length) {
-      error.value = '码表里没有解析到有效的 字=码 行。'
+      error.value = t('studio.errors.auxEmpty')
       return
     }
   }
@@ -310,7 +336,7 @@ async function generate(auto = false) {
       try {
         buildBase = await loadBuiltinBase()
       } catch (err) {
-        error.value = `加载内置 LXGW WenKai 失败：${errorMessage(err)}`
+        error.value = t('studio.errors.loadBase', { message: errorMessage(err) })
         return
       }
     }
@@ -367,7 +393,7 @@ async function generate(auto = false) {
       placement: buildPlacement,
     }
   } catch (err) {
-    error.value = `生成失败：${errorMessage(err)}`
+    error.value = t('studio.errors.build', { message: errorMessage(err) })
   } finally {
     busy.value = false
     if (rebuildQueued) {
@@ -394,100 +420,98 @@ onBeforeUnmount(() => {
           <source media="(prefers-color-scheme: dark)" srcset="/icon-dark.svg">
           <img src="/icon-light.svg" alt="" width="30" height="30">
         </picture>
-        <span class="brand-name">形注</span>
+        <span class="brand-name">{{ $t('brand') }}</span>
       </a>
       <nav class="topnav" aria-label="Links">
-        <a href="https://github.com/0froq/xingzhu" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://www.flypy.cc/" target="_blank" rel="noopener">小鹤音形</a>
-        <a href="#how">原理</a>
+        <a href="https://github.com/0froq/xingzhu" target="_blank" rel="noopener">{{ $t('nav.github') }}</a>
+        <a href="https://www.flypy.cc/" target="_blank" rel="noopener">{{ $t('nav.flypy') }}</a>
+        <a href="#how">{{ $t('nav.how') }}</a>
+        <NuxtLink class="locale-link" :to="switchLocalePath(otherLocale)">{{ $t('nav.switch') }}</NuxtLink>
       </nav>
     </header>
 
     <section class="hero">
       <div>
-        <h1>给字<em>形</em><br><span class="hero-indent">加<em>注</em>。</span></h1>
+        <h1 v-html="$t('hero.title')"></h1>
       </div>
-      <p class="hero-copy">
-        形注把形码直接画进字体里：候选字上方自己带着<strong>首末字根</strong>或<strong>辅助码</strong>。
-        文本仍是纯字符，复制、搜索都不变，Rime 候选窗只要换一个 <code>font_face</code> 就能显示。
-      </p>
+      <p class="hero-copy" v-html="$t('hero.copy')"></p>
     </section>
 
-    <section class="studio" aria-label="字体生成器">
+    <section class="studio" :aria-label="$t('studio.aria')">
       <div class="studio-controls" :class="{ 'is-busy': busy }">
-        <p class="section-label">字体与码表</p>
+        <p class="section-label">{{ $t('studio.fontSection') }}</p>
 
         <div class="control-stack">
           <FileUpload
-            label="基础字体"
-            choose-text="选择字体文件"
-            hint="支持 TTF 和 OTF，只在本机读取"
-            clear-label="移除基础字体"
+            :label="$t('studio.base.label')"
+            :choose-text="$t('studio.base.choose')"
+            :hint="$t('studio.base.hint')"
+            :clear-label="$t('studio.base.clear')"
             :reset-key="baseResetKey"
             :disabled="busy"
             accept=".ttf,.otf,font/ttf,font/otf"
             @change="onBaseChange"
           />
 
-          <Select v-model="scheme" label="标注方案" :options="schemeOptions" :disabled="busy" />
-          <Select v-if="scheme === 'he'" v-model="mode" label="标注内容" :options="modeOptions" :disabled="busy" />
+          <Select v-model="scheme" :label="$t('studio.scheme.label')" :options="schemeOptions" :disabled="busy" />
+          <Select v-if="scheme === 'he'" v-model="mode" :label="$t('studio.mode.label')" :options="modeOptions" :disabled="busy" />
 
           <template v-if="scheme === 'aux'">
             <FileUpload
-              label="码表文件"
-              choose-text="选择码表文件"
-              hint="每行一个 字=码，例如 你=rx"
-              clear-label="移除码表"
+              :label="$t('studio.aux.label')"
+              :choose-text="$t('studio.aux.choose')"
+              :hint="$t('studio.aux.hint')"
+              :clear-label="$t('studio.aux.clear')"
               :reset-key="auxResetKey"
               :disabled="busy"
               accept=".txt,text/plain"
               @change="onAuxChange"
             />
-            <p v-if="auxCount" class="studio-note">已读取 {{ auxCount }} 个字。</p>
+            <p v-if="auxCount" class="studio-note">{{ $t('studio.aux.count', { count: auxCount }) }}</p>
           </template>
 
           <TextInput
             v-model="family"
-            label="字体名称"
-            placeholder="留空时使用 Xingzhu <基础字体名>"
+            :label="$t('studio.family.label')"
+            :placeholder="$t('studio.family.placeholder')"
             :disabled="busy"
           />
         </div>
 
-        <p class="section-label">标注布局</p>
+        <p class="section-label">{{ $t('studio.layoutSection') }}</p>
 
         <div class="control-stack">
-          <Select v-model="placement" label="标注位置" :options="placementOptions" :disabled="busy" />
+          <Select v-model="placement" :label="$t('studio.placement.label')" :options="placementOptions" :disabled="busy" />
           <div class="slider-field">
-            <Slider v-model="baseScale" label="原字缩放" :min="0.5" :max="1.1" :step="0.01" :disabled="busy" />
+            <Slider v-model="baseScale" :label="$t('studio.baseScale')" :min="0.5" :max="1.1" :step="0.01" :disabled="busy" />
             <button
               type="button"
               class="slider-reset"
               :disabled="busy || baseScale === sliderDefaults.baseScale"
               @click="resetSlider('baseScale')"
-            >重置</button>
+            >{{ $t('studio.reset') }}</button>
           </div>
           <div class="slider-field">
-            <Slider v-model="annScale" label="标注缩放" :min="0.16" :max="0.55" :step="0.01" :disabled="busy" />
+            <Slider v-model="annScale" :label="$t('studio.annScale')" :min="0.16" :max="0.55" :step="0.01" :disabled="busy" />
             <button
               type="button"
               class="slider-reset"
               :disabled="busy || annScale === sliderDefaults.annScale"
               @click="resetSlider('annScale')"
-            >重置</button>
+            >{{ $t('studio.reset') }}</button>
           </div>
           <div class="slider-field">
-            <Slider v-model="annY" label="标注高度" :min="0.42" :max="1.2" :step="0.01" :disabled="busy" />
+            <Slider v-model="annY" :label="$t('studio.annY')" :min="0.42" :max="1.2" :step="0.01" :disabled="busy" />
             <button
               type="button"
               class="slider-reset"
               :disabled="busy || annY === sliderDefaults.annY"
               @click="resetSlider('annY')"
-            >重置</button>
+            >{{ $t('studio.reset') }}</button>
           </div>
-          <Checkbox v-model="subset" label="只保留标注字、注记字根和 ASCII" :disabled="busy" />
+          <Checkbox v-model="subset" :label="$t('studio.subset.label')" :disabled="busy" />
           <p class="studio-note">
-            勾选后会移除其余字形，文件更小。未标注的字会显示为空，配置字体时把基础字体设为后备字体即可正常显示。
+            {{ $t('studio.subset.hint') }}
           </p>
         </div>
 
@@ -499,7 +523,7 @@ onBeforeUnmount(() => {
             :download="result.fileName"
             :title="result.fileName"
           >
-            下载 TTF <span>{{ result.size }}</span>
+            {{ $t('studio.downloadTtf') }} <span>{{ result.size }}</span>
           </a>
           <a
             v-if="result"
@@ -508,21 +532,21 @@ onBeforeUnmount(() => {
             :download="result.woff2FileName"
             :title="result.woff2FileName"
           >
-            下载 WOFF2 <span>{{ result.woff2Size }}</span>
+            {{ $t('studio.downloadWoff2') }} <span>{{ result.woff2Size }}</span>
           </a>
           <Button :disabled="busy" @click="generate()">
-            {{ busy ? '处理中…' : result ? '重新生成' : '生成学习字体' }}
+            {{ busy ? $t('studio.action.busy') : result ? $t('studio.action.again') : $t('studio.action.build') }}
           </Button>
         </div>
 
-        <Alert v-if="error" title="出错了" announcement="assertive">{{ error }}</Alert>
+        <Alert v-if="error" :title="$t('studio.errorTitle')" announcement="assertive">{{ error }}</Alert>
 
         <p v-if="result" class="studio-note">
-          已标注 {{ result.annotated }} 字，跳过 {{ result.skipped }} 字，输出字形 {{ result.glyphCount }} 个。
-          基础字体：{{ baseFile ? baseFile.name : '内置 LXGW WenKai' }}
+          {{ $t('studio.result.summary', { annotated: result.annotated, skipped: result.skipped, glyphCount: result.glyphCount }) }}
+          {{ $t('studio.result.base', { base: baseFile ? baseFile.name : $t('studio.result.builtin') }) }}
         </p>
         <p v-else class="studio-note">
-          未选择字体时使用内置 LXGW WenKai。修改选项或预览文字后会自动重新生成。
+          {{ $t('studio.result.idle') }}
         </p>
         <p v-if="result?.warnings.length" class="studio-note studio-warning">
           {{ result.warnings.join(' ') }}
@@ -536,20 +560,20 @@ onBeforeUnmount(() => {
       <div class="studio-preview" :class="{ 'is-busy': busy }">
         <div v-if="busy" class="playground-busy" role="status" aria-live="polite">
           <span class="processing-spinner" aria-hidden="true" />
-          <span>正在生成字体…</span>
+          <span>{{ $t('preview.busy') }}</span>
         </div>
 
         <div class="preview-head">
-          <p class="section-label">候选窗预览</p>
-          <span class="preview-name">{{ result ? result.family : 'Xingzhu Demo' }} · 20pt / 44pt</span>
+          <p class="section-label">{{ $t('preview.label') }}</p>
+          <span class="preview-name">{{ $t('preview.meta', { family: result ? result.family : 'Xingzhu Demo' }) }}</span>
         </div>
 
         <label class="sample-input">
           <span class="sample-input-head">
-            <span>预览文字</span>
-            <em>输入即预览</em>
+            <span>{{ $t('preview.sample') }}</span>
+            <em>{{ $t('preview.live') }}</em>
           </span>
-          <input v-model="sampleText" maxlength="60" placeholder="输入几个词，用空格分隔">
+          <input v-model="sampleText" maxlength="60" :placeholder="$t('preview.placeholder')">
         </label>
 
         <div class="preview-stage" :class="{ 'is-above': previewPlacement === 'above' }" :aria-busy="busy">
@@ -562,23 +586,23 @@ onBeforeUnmount(() => {
 
           <div class="size-compare">
             <div class="size-compare-head">
-              <p class="section-label">同字号大小对比</p>
-              <span class="preview-name">同为 {{ COMPARE_SIZE }}px · 原字缩放 {{ Math.round(previewScale * 100) }}%</span>
+              <p class="section-label">{{ $t('preview.compareLabel') }}</p>
+              <span class="preview-name">{{ $t('preview.compareMeta', { size: COMPARE_SIZE, scale: Math.round(previewScale * 100) }) }}</span>
             </div>
             <div class="size-compare-row" :style="{ fontFamily: basePreviewFamily }">
-              <span class="size-compare-tag">原基底</span>
+              <span class="size-compare-tag">{{ $t('preview.baseTag') }}</span>
               <span class="size-compare-text">{{ compareText }}</span>
             </div>
             <div class="size-compare-row" :style="{ fontFamily: previewFamily }">
-              <span class="size-compare-tag">形注</span>
+              <span class="size-compare-tag">{{ $t('preview.annTag') }}</span>
               <span class="size-compare-text">{{ compareText }}</span>
             </div>
             <p class="size-compare-note">
               <template v-if="previewPlacement === 'above'">
-                两行使用相同 font-size。形注保留原字轮廓，注记画在 em box 上方并抬高字体上沿，行高会变成约 1.55em。
+                {{ $t('preview.aboveNote') }}
               </template>
               <template v-else>
-                两行使用相同 font-size。形注里的原字轮廓按 {{ Math.round(previewScale * 100) }}% 绘制，空出的上方用来放注记。
+                {{ $t('preview.insideNote', { scale: Math.round(previewScale * 100) }) }}
               </template>
             </p>
           </div>
@@ -592,35 +616,27 @@ onBeforeUnmount(() => {
 
     <section id="how" class="below">
       <div>
-        <h2>纯文本保留</h2>
-        <p>
-          注记画进字体的替代轮廓里，Unicode 字符串不变。复制出来还是「你好」，搜索、选择、Rime 词库都不受影响。
-        </p>
+        <h2>{{ $t('how.plain.title') }}</h2>
+        <p v-html="$t('how.plain.body')"></p>
       </div>
       <div>
-        <h2>只改字形</h2>
-        <p>
-          基于基础字体副本生成新家族，保留原来的 cmap 和字宽。注记可以收在 em box 内，也可以放到 em box 上方并抬高字体上升部。
-        </p>
+        <h2>{{ $t('how.glyph.title') }}</h2>
+        <p v-html="$t('how.glyph.body')"></p>
       </div>
       <div>
-        <h2>可换方案</h2>
-        <p>
-          内置小鹤官方查形数据（8409 字），也支持任意 <code>字=码</code> 码表。形部、辅助码、两者混排都能选。
-        </p>
+        <h2>{{ $t('how.scheme.title') }}</h2>
+        <p v-html="$t('how.scheme.body')"></p>
       </div>
       <div>
-        <h2>装到 Rime</h2>
-        <p>
-          下载并安装字体后，在 Rime 前端配置里把 <code>font_face</code> 设为该字体名，后备字体写基础字体，例如 <code>Xingzhu WenKai, LXGW WenKai</code>。
-        </p>
+        <h2>{{ $t('how.rime.title') }}</h2>
+        <p v-html="$t('how.rime.body')"></p>
       </div>
     </section>
 
     <section id="cli" class="below" style="padding-top: 8px">
       <div>
-        <h2>命令行也能用</h2>
-        <p>生成器同样提供 CLI，适合放进脚本或批量构建。</p>
+        <h2>{{ $t('cli.title') }}</h2>
+        <p>{{ $t('cli.body') }}</p>
       </div>
       <div style="grid-column: span 3">
         <pre class="terminal">npx @froq/xingzhu build \
@@ -632,15 +648,8 @@ onBeforeUnmount(() => {
     </section>
 
     <footer class="footer">
-      <span>
-        形注 · 由 <a href="https://github.com/0froq" target="_blank" rel="noopener">froQ</a> 维护 ·
-        <a href="https://github.com/0froq/xingzhu/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> 许可
-      </span>
-      <span>
-        内置 LXGW WenKai 及生成的形注字体遵循 SIL OFL 1.1 许可 ·
-        <a href="https://www.flypy.cc/ix" target="_blank" rel="noopener">小鹤音形查形</a>数据仅作学习用途 ·
-        参考 <a href="https://github.com/antfu/furifont" target="_blank" rel="noopener">Furifont</a> 的字体注记思路
-      </span>
+      <span v-html="$t('footer.line1')"></span>
+      <span v-html="$t('footer.line2')"></span>
     </footer>
   </main>
 </template>

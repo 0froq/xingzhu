@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "title": "形注 Xingzhu",
+    "description": "把形码和首末字根画进字形：给任意 CJK 字体生成学习字体。"
+  },
+  "brand": "形注",
+  "nav": {
+    "github": "GitHub",
+    "flypy": "小鹤音形",
+    "how": "原理",
+    "switch": "English"
+  },
+  "hero": {
+    "title": "给字<em>形</em><br><span class=\"hero-indent\">加<em>注</em>。</span>",
+    "copy": "形注把形码直接画进字体里：候选字上方自己带着<strong>首末字根</strong>或<strong>辅助码</strong>。文本仍是纯字符，复制、搜索都不变，Rime 候选窗只要换一个 <code>font_face</code> 就能显示。"
+  },
+  "studio": {
+    "aria": "字体生成器",
+    "fontSection": "字体与码表",
+    "base": {
+      "label": "基础字体",
+      "choose": "选择字体文件",
+      "hint": "支持 TTF 和 OTF，只在本机读取",
+      "clear": "移除基础字体"
+    },
+    "scheme": {
+      "label": "标注方案",
+      "he": "小鹤查形（内置 8409 字）",
+      "aux": "自定义码表"
+    },
+    "mode": {
+      "label": "标注内容",
+      "parts": "首末字根",
+      "code": "辅助码",
+      "both": "首末字根和辅助码"
+    },
+    "aux": {
+      "label": "码表文件",
+      "choose": "选择码表文件",
+      "hint": "每行一个 字=码，例如 你=rx",
+      "clear": "移除码表",
+      "count": "已读取 {count} 个字。"
+    },
+    "family": {
+      "label": "字体名称",
+      "placeholder": "留空时使用 Xingzhu <基础字体名>"
+    },
+    "layoutSection": "标注布局",
+    "placement": {
+      "label": "标注位置",
+      "inside": "字形内（缩小原字，行高不变）",
+      "above": "字形上方（原字不缩小，行高变高）"
+    },
+    "baseScale": "原字缩放",
+    "annScale": "标注缩放",
+    "annY": "标注高度",
+    "reset": "重置",
+    "subset": {
+      "label": "只保留标注字、注记字根和 ASCII",
+      "hint": "勾选后会移除其余字形，文件更小。未标注的字会显示为空，配置字体时把基础字体设为后备字体即可正常显示。"
+    },
+    "downloadTtf": "下载 TTF",
+    "downloadWoff2": "下载 WOFF2",
+    "action": {
+      "busy": "处理中…",
+      "again": "重新生成",
+      "build": "生成学习字体"
+    },
+    "errorTitle": "出错了",
+    "result": {
+      "summary": "已标注 {annotated} 字，跳过 {skipped} 字，输出字形 {glyphCount} 个。",
+      "base": "基础字体：{base}",
+      "builtin": "内置 LXGW WenKai",
+      "idle": "未选择字体时使用内置 LXGW WenKai。修改选项或预览文字后会自动重新生成。"
+    },
+    "errors": {
+      "tooLarge": "基底字体超过 80MB，请换一个更小的字体文件。",
+      "unsupported": "目前支持 .ttf 和 .otf 字体文件。",
+      "readFont": "读取字体失败：{message}",
+      "readAux": "读取码表失败：{message}",
+      "loadHe": "加载小鹤查形数据失败：{message}",
+      "auxNeeded": "自定义码表需要一个 字=码 的文本文件。",
+      "auxEmpty": "码表里没有解析到有效的 字=码 行。",
+      "loadBase": "加载内置 LXGW WenKai 失败：{message}",
+      "build": "生成失败：{message}"
+    }
+  },
+  "preview": {
+    "busy": "正在生成字体…",
+    "label": "候选窗预览",
+    "meta": "{family} · 20pt / 44pt",
+    "sample": "预览文字",
+    "live": "输入即预览",
+    "placeholder": "输入几个词，用空格分隔",
+    "compareLabel": "同字号大小对比",
+    "compareMeta": "同为 {size}px · 原字缩放 {scale}%",
+    "baseTag": "原基底",
+    "annTag": "形注",
+    "aboveNote": "两行使用相同 font-size。形注保留原字轮廓，注记画在 em box 上方并抬高字体上沿，行高会变成约 1.55em。",
+    "insideNote": "两行使用相同 font-size。形注里的原字轮廓按 {scale}% 绘制，空出的上方用来放注记。"
+  },
+  "how": {
+    "plain": {
+      "title": "纯文本保留",
+      "body": "注记画进字体的替代轮廓里，Unicode 字符串不变。复制出来还是「你好」，搜索、选择、Rime 词库都不受影响。"
+    },
+    "glyph": {
+      "title": "只改字形",
+      "body": "基于基础字体副本生成新家族，保留原来的 cmap 和字宽。注记可以收在 em box 内，也可以放到 em box 上方并抬高字体上升部。"
+    },
+    "scheme": {
+      "title": "可换方案",
+      "body": "内置小鹤官方查形数据（8409 字），也支持任意 <code>字=码</code> 码表。形部、辅助码、两者混排都能选。"
+    },
+    "rime": {
+      "title": "装到 Rime",
+      "body": "下载并安装字体后，在 Rime 前端配置里把 <code>font_face</code> 设为该字体名，后备字体写基础字体，例如 <code>Xingzhu WenKai, LXGW WenKai</code>。"
+    }
+  },
+  "cli": {
+    "title": "命令行也能用",
+    "body": "生成器同样提供 CLI，适合放进脚本或批量构建。"
+  },
+  "footer": {
+    "line1": "形注 · 由 <a href=\"https://github.com/0froq\" target=\"_blank\" rel=\"noopener\">froQ</a> 维护 · <a href=\"https://github.com/0froq/xingzhu/blob/main/LICENSE\" target=\"_blank\" rel=\"noopener\">MIT</a> 许可",
+    "line2": "内置 LXGW WenKai 及生成的形注字体遵循 SIL OFL 1.1 许可 · <a href=\"https://www.flypy.cc/ix\" target=\"_blank\" rel=\"noopener\">小鹤音形查形</a>数据仅作学习用途 · 参考 <a href=\"https://github.com/antfu/furifont\" target=\"_blank\" rel=\"noopener\">Furifont</a> 的字体注记思路"
+  }
+}

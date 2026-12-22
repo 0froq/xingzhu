@@ -12,11 +12,14 @@ catalogs:
   prod:
     '@fontsource-variable/geist': ^5.3.0
     '@fontsource-variable/geist-mono': ^5.3.0
+    '@nuxtjs/i18n': ^10.8.0
     'lxgw-wenkai-webfont': ^1.7.0
     nuxt: ^4.6.1
     vue: ^3.5.43
   dev:
     '@types/node': ^24.0.0
+    '@x18n/cli': ^0.3.0
+    '@x18n/core': ^0.3.0
     bumpp: ^12.3.0
     lint-staged: ^16.1.6
     simple-git-hooks: ^2.14.0
