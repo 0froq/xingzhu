@@ -65,14 +65,11 @@ const placementOptions = [
   { value: 'above', label: '字形上方（原字不缩小，行高变高）' },
 ]
 
-const modeOptions = computed(() => {
-  if (scheme.value === 'aux') return [{ value: 'code', label: '辅助码' }]
-  return [
-    { value: 'parts', label: '首末字根' },
-    { value: 'code', label: '辅助码' },
-    { value: 'both', label: '首末字根和辅助码' },
-  ]
-})
+const modeOptions = [
+  { value: 'parts', label: '首末字根' },
+  { value: 'code', label: '辅助码' },
+  { value: 'both', label: '首末字根和辅助码' },
+]
 
 const words = computed(() => sampleText.value.trim().split(/\s+/).filter(Boolean).slice(0, 8))
 const bigText = computed(() => sampleText.value.trim() || '你好 事实 鹤形')
@@ -433,7 +430,7 @@ onBeforeUnmount(() => {
           />
 
           <Select v-model="scheme" label="标注方案" :options="schemeOptions" :disabled="busy" />
-          <Select v-model="mode" label="标注内容" :options="modeOptions" :disabled="busy || scheme === 'aux'" />
+          <Select v-if="scheme === 'he'" v-model="mode" label="标注内容" :options="modeOptions" :disabled="busy" />
 
           <template v-if="scheme === 'aux'">
             <FileUpload
