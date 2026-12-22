@@ -28,6 +28,7 @@ Rime 候选窗只要换一个 `font_face` 就能显示标注。
 形注把基底 TTF 或 OTF 字体转换成重命名后的标注字体系列。
 每个标注字在字形上方带有首末字根或辅助码字母。
 内置小鹤查形 8409 字数据，也支持自定义 `字=码` 码表。
+npm 包不包含小鹤查形数据，可用 `npx @froq/xingzhu fetch-data` 下载到本地后通过 `--data` 传入。
 提供两种排布。
 `inside` 缩小基底字形，字体度量不变。
 `above` 保持基底字形 100%，抬高 ascender，让标注落在 em box 上方。
@@ -37,9 +38,10 @@ Rime 候选窗只要换一个 `font_face` 就能显示标注。
 ## 安装
 
 ```sh
+npx @froq/xingzhu fetch-data
 npx @froq/xingzhu build \
   --base ~/Library/Fonts/LXGWWenKai-Regular.ttf \
-  --scheme he --mode parts --placement above \
+  --scheme he --data ixdata.json --mode parts --placement above \
   --out dist/XingzhuWenKai-Regular.ttf \
   --family "Xingzhu WenKai" --subset
 ```
@@ -56,8 +58,10 @@ npx @froq/xingzhu build \
 npx @froq/xingzhu build --base <font.ttf> --out out.ttf \
   --scheme aux --aux-file map.txt --mode code --family "Xingzhu Custom"
 
+`map.txt` 的值可以是任意要显示的内容，例如 `你=rx` 或 `你=亻 小`。
+
 npx @froq/xingzhu build --base <font.ttf> --out out.ttf \
-  --scheme he --mode both
+  --scheme he --data ixdata.json --mode both
 ```
 
 完整参数见 [CLI 选项](packages/cli/README.md)。

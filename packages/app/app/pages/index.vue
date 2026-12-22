@@ -47,6 +47,7 @@ let basePreviewFace: FontFace | null = null
 let generatedPreviewFace: FontFace | null = null
 const builtinBaseBytes = ref<Uint8Array | null>(null)
 let builtinBasePromise: Promise<Uint8Array> | null = null
+let heDataPromise: Promise<string> | null = null
 const busy = ref(false)
 const error = ref('')
 const result = ref<BuiltFont | null>(null)
@@ -116,6 +117,21 @@ async function loadBuiltinBase(): Promise<Uint8Array> {
       })
   }
   return builtinBasePromise
+}
+
+function loadHeData(): Promise<string> {
+  if (!heDataPromise) {
+    heDataPromise = fetch('/ixdata.json')
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.text()
+      })
+      .catch((err) => {
+        heDataPromise = null
+        throw err
+      })
+  }
+  return heDataPromise
 }
 
 watch(demoMissing, (missing) => {
@@ -259,8 +275,13 @@ async function generate(auto = false) {
 
   let schemeData: Scheme
   if (scheme.value === 'he') {
-    const { loadHeScheme } = await import('@froq/xingzhu-core/he')
-    schemeData = loadHeScheme()
+    try {
+      const { loadHeScheme } = await import('@froq/xingzhu-core/he')
+      schemeData = loadHeScheme(await loadHeData())
+    } catch (err) {
+      error.value = `加载小鹤查形数据失败：${errorMessage(err)}`
+      return
+    }
   } else {
     if (!auxText.value.trim()) {
       error.value = '自定义码表需要一个 字=码 的文本文件。'

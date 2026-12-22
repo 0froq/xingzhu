@@ -30,13 +30,11 @@
       "types": "./dist/he.d.ts",
       "import": "./dist/he.js"
     },
-    "./data/ixdata.json": "./data/ixdata.json",
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "data"
+    "dist"
   ],
   "scripts": {
     "build": "tsdown",

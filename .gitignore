@@ -4,6 +4,8 @@ __pycache__/
 *.pyc
 dist
 packages/core/data/ixdata.json
+packages/app/public/ixdata.json
+.cache/
 .nuxt/
 .output/
 .data/

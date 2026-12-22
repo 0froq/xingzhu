@@ -5,9 +5,10 @@
 ## 用法
 
 ```sh
+npx @froq/xingzhu fetch-data
 npx @froq/xingzhu build \
   --base ~/Library/Fonts/LXGWWenKai-Regular.ttf \
-  --scheme he --mode parts --placement above \
+  --scheme he --data ixdata.json --mode parts --placement above \
   --out dist/XingzhuWenKai-Regular.ttf \
   --family "Xingzhu WenKai" --subset
 ```
@@ -20,7 +21,8 @@ npx @froq/xingzhu build \
 | --- | --- |
 | `--base <font.ttf>` | 基底字体，TTF 或 OTF |
 | `--out <out.ttf>` | 输出字体路径 |
-| `--scheme he\|aux` | `he` 使用内置小鹤查形 8409 字数据，`aux` 读取 `char=code` 码表 |
+| `--scheme he\|aux` | `he` 使用小鹤查形数据，`aux` 读取任意 `字=内容` 码表，内容可以是字母或字根字符 |
+| `--data <ixdata.json>` | `he` 方案的数据文件，可用 `fetch-data` 下载到本地 |
 | `--aux-file <file>` | `aux` 方案的码表文件 |
 | `--mode parts\|code\|both` | 画首末字根、辅助码字母或两者 |
 | `--family <name>` | 输出字体家族名，默认 `Xingzhu <BaseFamily>` |

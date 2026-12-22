@@ -1,5 +1,4 @@
 import type { CharAnnotation, Scheme } from './types'
-import rawIx from '../data/ixdata.json' with { type: 'json' }
 
 interface IxEntry {
   1?: string
@@ -8,13 +7,26 @@ interface IxEntry {
   4?: string
 }
 
-let heCache: Scheme | undefined
+export type HeData = string | Record<string, IxEntry>
 
-/** Official 小鹤音形 查形 data (8409 chars): code, 首末字根, 拆分, 拼音. */
-export function loadHeScheme(): Scheme {
-  if (heCache) return heCache
+function parseData(data: HeData): Record<string, IxEntry> {
+  if (typeof data !== 'string') return data
+  try {
+    const parsed: unknown = JSON.parse(data)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('数据必须是 JSON 对象')
+    }
+    return parsed as Record<string, IxEntry>
+  } catch (error) {
+    throw new Error(`无法解析小鹤查形数据：${error instanceof Error ? error.message : String(error)}`)
+  }
+}
+
+/** Build the 小鹤查形 scheme from user-supplied ixdata.json content (string or parsed object). */
+export function loadHeScheme(data: HeData): Scheme {
+  const parsed = parseData(data)
   const chars: Record<string, CharAnnotation> = {}
-  for (const [ch, entry] of Object.entries(rawIx as Record<string, IxEntry>)) {
+  for (const [ch, entry] of Object.entries(parsed)) {
     const full = entry[1] ?? ''
     chars[ch] = {
       code: full.length >= 4 ? full.slice(2, 4) : '',
@@ -22,6 +34,5 @@ export function loadHeScheme(): Scheme {
       decomposition: (entry[3] ?? '').split(/\s+/).filter(Boolean),
     }
   }
-  heCache = { id: 'he', name: '鹤形（小鹤官方查形）', chars }
-  return heCache
+  return { id: 'he', name: '鹤形（小鹤官方查形）', chars }
 }

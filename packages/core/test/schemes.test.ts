@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { planAnnotation, parseAuxScheme, schemeChars } from '../src/schemes'
 import { loadHeScheme } from '../src/he'
 
@@ -49,8 +51,13 @@ describe('planAnnotation', () => {
 
 describe('loadHeScheme', () => {
   it('loads the official dataset and exposes parts for 形', () => {
-    const scheme = loadHeScheme()
+    const raw = readFileSync(fileURLToPath(new URL('../data/ixdata.json', import.meta.url)), 'utf8')
+    const scheme = loadHeScheme(raw)
     expect(scheme.chars['形']?.parts).toEqual(['开', '丿'])
     expect(scheme.chars['形']?.code).toBe('kp')
+  })
+
+  it('rejects invalid json', () => {
+    expect(() => loadHeScheme('{')).toThrow(/无法解析小鹤查形数据/)
   })
 })

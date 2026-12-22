@@ -7,13 +7,14 @@
 ```js
 import { ABOVE_LAYOUT, DEFAULT_LAYOUT, parseAuxScheme, planAnnotation } from '@froq/xingzhu-core'
 import { loadHeScheme } from '@froq/xingzhu-core/he'
+import { readFileSync } from 'node:fs'
 
-const scheme = loadHeScheme()
+const scheme = loadHeScheme(readFileSync('ixdata.json', 'utf8'))
 const custom = parseAuxScheme('你=rx\n好=ao')
 const plan = planAnnotation(scheme.chars['你'], 'parts')
 ```
 
-`loadHeScheme` 返回小鹤查形 8409 字数据。
+`loadHeScheme` 接受用户自行提供的 `ixdata.json` 内容，可以是字符串或已解析的对象。小鹤查形数据不会打进 npm 包。
 `parseAuxScheme` 读取任意 `char=code` 码表。
 `planAnnotation` 按 `parts`、`code` 或 `both` 模式挑选注记 token。
 
@@ -28,4 +29,4 @@ const plan = planAnnotation(scheme.chars['你'], 'parts')
 
 MIT。见 [LICENSE](LICENSE)。
 
-内置的小鹤查形数据仅供学习使用。
+小鹤查形数据由用户自行提供，不随包分发。
