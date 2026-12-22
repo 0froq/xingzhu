@@ -1,7 +1,7 @@
 {
   "name": "@froq/xingzhu-compiler",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compile annotated learning fonts from any base font in Node or the browser",
   "license": "MIT",
   "author": "froQ",

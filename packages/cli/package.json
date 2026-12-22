@@ -1,7 +1,7 @@
 {
   "name": "@froq/xingzhu",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build annotated CJK learning fonts from any base font",
   "license": "MIT",
   "author": "froQ",

@@ -1,7 +1,7 @@
 {
   "name": "@froq/xingzhu-core",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Annotation data adapters, schemes and layout defaults for Xingzhu",
   "license": "MIT",
   "author": "froQ",
