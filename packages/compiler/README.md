@@ -23,6 +23,8 @@ console.log(result.annotated, result.glyphCount, result.buffer.byteLength)
 
 传入 `Uint8Array` 就能在浏览器里运行同样的构建。
 
+目前支持静态 TTF 和静态 OTF，OTF/CFF 会转换成 TTF 输出。可变字体、GPOS、GSUB、COLR 等当前编译器不会保留的表会在 `result.warnings` 里提示。
+
 WOFF2 输出：
 
 ```js

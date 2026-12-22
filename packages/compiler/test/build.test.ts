@@ -41,6 +41,7 @@ describe('buildFont', () => {
     expect(result.family).toBe('Test Xingzhu')
     expect(result.annotated).toBe(2)
     expect(result.skipped).toBe(0)
+    expect(result.warnings).toEqual([])
     expect(result.glyphCount).toBe(base.glyf.length)
 
     const out = parseFont(result.buffer)

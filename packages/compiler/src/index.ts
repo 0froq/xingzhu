@@ -24,6 +24,7 @@ export interface BuildResult {
   annotated: number
   skipped: number
   glyphCount: number
+  warnings: string[]
 }
 
 interface GlyphSnapshot {
@@ -45,6 +46,41 @@ function detectType(bytes: Uint8Array): 'ttf' | 'otf' | 'woff' {
   if (tag === 'OTTO') return 'otf'
   if (tag === 'wOFF') return 'woff'
   return 'ttf'
+}
+
+const KEPT_TABLES = new Set(['OS/2', 'cmap', 'glyf', 'head', 'hhea', 'hmtx', 'loca', 'maxp', 'name', 'post'])
+
+function readSfntTables(bytes: Uint8Array): string[] {
+  if (bytes.length < 12) return []
+  const tag = String.fromCharCode(...bytes.subarray(0, 4))
+  const isSfnt = tag === 'OTTO' || tag === 'true' || tag === 'typ1'
+    || (bytes[0] === 0 && bytes[1] === 1 && bytes[2] === 0 && bytes[3] === 0)
+  if (!isSfnt) return []
+  const numTables = (bytes[4]! << 8) | bytes[5]!
+  const tags: string[] = []
+  for (let i = 0; i < numTables; i++) {
+    const offset = 12 + i * 16
+    if (offset + 4 > bytes.length) break
+    tags.push(String.fromCharCode(...bytes.subarray(offset, offset + 4)))
+  }
+  return tags
+}
+
+function collectWarnings(bytes: Uint8Array): string[] {
+  const tables = readSfntTables(bytes)
+  if (!tables.length) return []
+  const warnings: string[] = []
+  if (tables.includes('fvar')) {
+    warnings.push('输入字体是可变字体（包含 fvar 表），当前编译器只支持静态字体，会按默认实例处理。')
+  }
+  if (tables.includes('CFF ') || tables.includes('CFF2')) {
+    warnings.push('OTF/CFF 字体会转换为 TTF 输出。')
+  }
+  const dropped = tables.filter(table => !KEPT_TABLES.has(table) && table !== 'CFF ' && table !== 'CFF2' && table !== 'DSIG')
+  if (dropped.length) {
+    warnings.push(`输入字体包含当前编译器不会保留的表：${dropped.join('、')}。`)
+  }
+  return warnings
 }
 
 function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
@@ -82,6 +118,7 @@ export function buildFont(options: BuildOptions): BuildResult {
   }
   const baseBytes = options.base instanceof Uint8Array ? options.base : new Uint8Array(options.base)
   const type = options.baseType ?? detectType(baseBytes)
+  const warnings = collectWarnings(baseBytes)
 
   const targetChars = options.chars?.length
     ? options.chars.filter(ch => [...ch].length === 1)
@@ -222,7 +259,7 @@ export function buildFont(options: BuildOptions): BuildResult {
   // fonteditor-core writes TTF bytes for both TTF and converted OTF input.
   const output = font.write({ type: 'ttf', hinting: false }) as unknown
   const bytes = output instanceof Uint8Array ? output : new Uint8Array(output as ArrayBuffer)
-  return { buffer: bytes, family, annotated, skipped, glyphCount: ttf.glyf.length }
+  return { buffer: bytes, family, annotated, skipped, glyphCount: ttf.glyf.length, warnings }
 }
 
 /** Convert TTF bytes to WOFF2. In the browser, pass the public URL of woff2.wasm. */

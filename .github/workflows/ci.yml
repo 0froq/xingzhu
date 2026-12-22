@@ -22,8 +22,14 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      - uses: actions/cache@v6
+        with:
+          path: .cache/font-matrix
+          key: font-matrix-${{ hashFiles('scripts/test-font-matrix.mjs') }}
+
       - run: pnpm install --frozen-lockfile
       - run: pnpm data:fetch
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm test:matrix

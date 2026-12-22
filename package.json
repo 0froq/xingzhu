@@ -16,6 +16,7 @@
     "generate": "pnpm build && pnpm -F @xingzhu/app run generate",
     "typecheck": "pnpm -F @froq/xingzhu-core -F @froq/xingzhu-compiler -F @froq/xingzhu -F @xingzhu/app run typecheck",
     "test": "pnpm build && vitest run",
+    "test:matrix": "node scripts/test-font-matrix.mjs",
     "release": "bumpp",
     "data:fetch": "node scripts/fetch-ixdata.mjs",
     "deploy": "void deploy --platform cloudflare"

@@ -14,6 +14,7 @@ interface BuiltFont {
   annotated: number
   skipped: number
   glyphCount: number
+  warnings: string[]
   baseScale: number
   placement: AnnotationPlacement
 }
@@ -364,6 +365,7 @@ async function generate(auto = false) {
       annotated: res.annotated,
       skipped: res.skipped,
       glyphCount: res.glyphCount,
+      warnings: res.warnings,
       baseScale: buildScale,
       placement: buildPlacement,
     }
@@ -524,6 +526,9 @@ onBeforeUnmount(() => {
         </p>
         <p v-else class="studio-note">
           未选择字体时使用内置 LXGW WenKai。修改选项或预览文字后会自动重新生成。
+        </p>
+        <p v-if="result?.warnings.length" class="studio-note studio-warning">
+          {{ result.warnings.join(' ') }}
         </p>
         <pre v-if="result" class="terminal font-snippet">@font-face {
   font-family: "{{ result.family }}";

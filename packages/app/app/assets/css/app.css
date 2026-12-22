@@ -279,6 +279,10 @@ code {
   line-height: 1.7;
 }
 
+.studio-warning {
+  color: var(--ui-accent);
+}
+
 .studio-preview {
   position: relative;
   display: flex;
