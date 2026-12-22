@@ -5,4 +5,6 @@ export default defineConfig({
     'package.json',
     'packages/*/package.json',
   ],
+  commit: 'build: release v%s',
+  tag: 'v%s',
 })
